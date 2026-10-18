@@ -57,7 +57,7 @@ export default function EventDetails() {
           <br />
           <em>space for this.</em>
         </h2>
-        <p>
+        {/* <p>
           {archive.fullName} · {archive.handle}
           <br />
           {event.organizer}
@@ -69,7 +69,7 @@ export default function EventDetails() {
         <div className="event-status">
           <span className="preview-dot" aria-hidden="true" />
           Thông tin thời gian đã được cập nhật
-        </div>
+        </div> */}
       </div>
       <div className="event-content">
         <dl className="event-list">

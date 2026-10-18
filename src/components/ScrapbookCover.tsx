@@ -14,11 +14,11 @@ export default function ScrapbookCover({ invite }: { invite: Invite }) {
           A day to remember
         </p> */}
         <h1 id="cover-title" lang="en">
-          The things
+          Release
           <br />
-          we take
+          hoanglc
           <br />
-          <em>with us.</em>
+          <em>v1.0.0</em>
         </h1>
         <div className="invitation-copy">
           <p className="sample-label">
@@ -50,10 +50,10 @@ export default function ScrapbookCover({ invite }: { invite: Invite }) {
           Hình ảnh minh họa bố cục, không phải địa điểm buổi lễ.
         </p> */}
       </div>
-      <div className="cover-bottom meta">
+      {/* <div className="cover-bottom meta">
         <span>Một chương khép lại. Một hành trình mở ra.</span>
-        <span aria-hidden="true">Cuộn để khám phá ↓</span>
-      </div>
+        <span aria-hidden="true">↓</span>
+      </div> */}
     </section>
   )
 }

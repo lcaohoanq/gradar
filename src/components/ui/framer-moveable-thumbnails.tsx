@@ -13,57 +13,57 @@ import type { Dispatch, SetStateAction } from 'react'
 const items = [
   {
     id: 1,
-    url: 'https://cdn.21st.dev/assets/mirror/9f/9ff0e940308d62089e45cc7e886701c469b9d8bdefe1083ea4961f3afc5d8071.jpg',
+    url: '/fpt.jpg',
     title: 'MAXX PHAM',
   },
   {
     id: 2,
-    url: 'https://cdn.21st.dev/assets/mirror/a9/a95655f582827d22bb12101d1880394c78249f9057d12d043d7b3c1354c83025.jpg',
+    url: '/IMG_1644.JPG',
     title: 'BOXIEN BAY',
   },
   {
     id: 3,
-    url: 'https://cdn.21st.dev/assets/mirror/41/418af4c54ec899f6e14404033548eff30e17ac34f8a6ecd0fa386736664ab098.jpg',
+    url: '/IMG_1194.jpeg',
     title: 'AUSIZE MAM',
   },
   {
     id: 4,
-    url: 'https://cdn.21st.dev/assets/mirror/c7/c7f20f2629a31f8eed6f2f899ee64dbb41877d38685fffe5ac32bf84c8d3e16a.jpg',
+    url: '/IMG_2389.JPEG',
     title: 'RECLKTIKA',
   },
   {
     id: 5,
-    url: 'https://cdn.21st.dev/assets/mirror/ed/ed52b4b14c1c72d64906e26b87ca6fe17c05ffcbc6f1acbde34e2b20eac0bb08.jpg',
+    url: '/IMG_2455.JPG',
     title: 'SONYPOO',
   },
   {
     id: 6,
-    url: 'https://cdn.21st.dev/assets/mirror/dd/dda80b9931d1000fe04a9d10825b26f793520ced11ae723cc58eefdc06737f8b.jpg',
+    url: '/IMG_3016.JPG',
     title: 'DONM FLY',
   },
   {
     id: 7,
-    url: 'https://cdn.21st.dev/assets/mirror/f7/f79f112518837fe538dc1b1efc0a3ff279a775fc4d718055b6b336025ffcaf6e.jpg',
+    url: '/IMG_3163.JPG',
     title: 'Snowy Mountain Highway',
   },
   {
     id: 8,
-    url: 'https://cdn.21st.dev/assets/mirror/5a/5adc94c01293cf73c8d91501c9ccc9adaff4dd7a89b147a18c8cb6c506015249.jpg',
+    url:  '/IMG_3952.JPG',
     title: 'FOGGY FOLS',
   },
   {
     id: 9,
-    url: 'https://cdn.21st.dev/assets/mirror/05/05522fb6175f73d7dd288876f80520ea7cb93c38eded959ab917c5597250062d.jpg',
+    url:  '/IMG_4104.JPEG',
     title: 'DIM DARKO',
   },
   {
     id: 10,
-    url: 'https://cdn.21st.dev/assets/mirror/a4/a4f9f554055ad10c60c9eac9ec758197f508bb28cd2ad67b424afd5c3367683d.jpg',
+    url:  '/IMG_4857.JPG',
     title: 'BEALIVE',
   },
   {
     id: 11,
-    url: 'https://cdn.21st.dev/assets/mirror/2d/2d2435801e1ceba95249f348f8338c7686f0e39f0d13232d2c2edcb2ef3aa1ca.jpg',
+    url:  '/IMG_5015.JPG',
     title: 'DOMEDOM ROME',
   },
   {

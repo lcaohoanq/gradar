@@ -20,9 +20,9 @@ export default function InvitePage() {
       <EventDetails />
       <RSVPPreview invite={invite} />
       <div className="closing section-space">
-        <span className="small-cross" aria-hidden="true">
+        {/* <span className="small-cross" aria-hidden="true">
           ✳
-        </span>
+        </span> */}
         <p>
           For all that was.
           <br />
