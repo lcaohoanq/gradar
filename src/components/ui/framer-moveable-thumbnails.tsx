@@ -128,8 +128,9 @@ function FramerMoveableThumbnails() {
   return (
     <div className="w-full p-2 sm:p-4 lg:p-10" data-moveable-gallery>
       <div className="flex flex-col gap-3">
-        <div className="relative overflow-hidden rounded-lg" ref={containerRef}>
+        <div className="relative overflow-hidden rounded-lg" ref={containerRef} data-gallery-stage>
           <motion.div
+            data-gallery-track
             className="flex"
             drag="x"
             dragConstraints={{ left: 0, right: 0 }}
@@ -154,7 +155,7 @@ function FramerMoveableThumbnails() {
             style={{ x }}
           >
             {items.map((item) => (
-              <div key={item.id} className="h-[400px] w-full shrink-0">
+              <div key={item.id} data-gallery-slide className="h-[400px] w-full shrink-0">
                 <img
                   src={item.url}
                   alt={item.title}
@@ -227,7 +228,7 @@ function Thumbnails({
   }, [x, xSpring])
 
   return (
-    <div className="flex h-16 justify-center overflow-hidden" aria-label="Chọn ảnh">
+    <div className="flex h-16 shrink-0 justify-center overflow-hidden" aria-label="Chọn ảnh">
       <motion.div
         style={{
           aspectRatio: FULL_ASPECT_RATIO,

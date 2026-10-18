@@ -7,13 +7,15 @@ import EventDetails from '../components/EventDetails'
 import RSVPPreview from '../components/RSVPPreview'
 import NotFoundPage from './NotFoundPage'
 import { invitationCopy } from '../data/copy'
+import useSectionPaging from '../hooks/useSectionPaging'
 
 export default function InvitePage() {
   const { slug } = useParams()
   const invite = getInvite(slug)
+  const pageRef = useSectionPaging(slug)
   if (!invite) return <NotFoundPage invitation />
   return (
-    <>
+    <div className="invite-page" ref={pageRef}>
       <ScrapbookCover invite={invite} />
       <MemoryGallery />
       {/* <PersonalNote invite={invite} /> */}
@@ -33,6 +35,6 @@ export default function InvitePage() {
           Một lời cảm ơn, từ Hoàng · Nội dung dự thảo
         </span>
       </div>
-    </>
+    </div>
   )
 }

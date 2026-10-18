@@ -1,3 +1,167 @@
+html:has(.invite-page) {
+  scroll-snap-type: y mandatory;
+  scroll-padding-top: 0;
+}
+
+html.invite-paging {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+
+/* Fit each section to a page; allow natural growth for zoom and expanded forms. */
+.invite-page > * {
+  min-height: 100vh;
+  min-height: 100svh;
+  margin-top: 0;
+  padding-block: clamp(20px, 4svh, 48px);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  align-content: center;
+}
+
+.invite-page > .gallery,
+.invite-page > .closing {
+  display: grid;
+}
+
+.invite-page .cover-image .photo-frame img,
+.invite-page .cover-image .photo-fallback {
+  max-height: 65svh;
+}
+
+.invite-page [data-moveable-gallery] {
+  min-height: 0;
+  padding: 0;
+}
+
+.invite-page > .gallery {
+  height: 100vh;
+  height: 100svh;
+  grid-template-rows: auto minmax(140px, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.invite-page [data-moveable-gallery] > div {
+  height: 100%;
+}
+
+.invite-page [data-gallery-stage] {
+  flex: 1;
+  min-height: 0;
+  background: var(--color-note);
+}
+
+.invite-page [data-gallery-track],
+.invite-page [data-gallery-slide] {
+  height: 100%;
+}
+
+.invite-page [data-gallery-slide] img {
+  object-fit: cover;
+}
+
+@media (max-height: 750px) {
+  .invite-page .cover h1 {
+    font-size: clamp(42px, 9svh, 70px);
+  }
+  .invite-page .invitation-copy {
+    margin-top: 18px;
+  }
+  .invite-page .section-heading {
+    margin-bottom: 20px;
+  }
+}
+
+@media (max-width: 700px) {
+  .invite-page > .cover {
+    gap: 16px;
+  }
+  .invite-page .cover h1 {
+    font-size: clamp(38px, 6svh, 56px);
+  }
+  .invite-page .invitation-copy {
+    margin-top: 14px;
+  }
+  .invite-page .invitation-copy > p:not(.sample-label) {
+    font-size: 12px;
+    line-height: 1.65;
+  }
+  .invite-page .cover-event-summary,
+  .invite-page .cover-link {
+    margin-top: 10px;
+  }
+  .invite-page .cover-image {
+    margin-top: 0;
+    padding-top: 0;
+  }
+  .invite-page .cover-image .photo-frame img,
+  .invite-page .cover-image .photo-fallback {
+    height: clamp(100px, 20svh, 180px);
+    aspect-ratio: auto;
+  }
+  .invite-page > .event-details,
+  .invite-page > .rsvp-preview {
+    gap: 20px;
+  }
+  .invite-page h2 {
+    font-size: 28px;
+  }
+  .invite-page .invitation-copy h2 {
+    font-size: 16px;
+  }
+  .invite-page .eyebrow {
+    margin-bottom: 8px;
+  }
+  .invite-page .rsvp-intro h2 br {
+    display: none;
+  }
+  .invite-page .rsvp-intro h2 em::before {
+    content: ' ';
+  }
+  .invite-page .event-list > div {
+    padding-block: 10px;
+  }
+  .invite-page .event-actions {
+    margin-block: 16px 0;
+    gap: 8px;
+  }
+  .invite-page .rsvp-form legend {
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+  .invite-page .rsvp-options {
+    gap: 6px;
+  }
+  .invite-page .rsvp-option {
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+  .invite-page .message-label,
+  .invite-page .party-size-label {
+    margin-top: 12px;
+  }
+  .invite-page .party-size-label {
+    gap: 4px;
+  }
+  .invite-page .rsvp-form textarea {
+    height: 64px;
+    min-height: 64px;
+    padding: 10px;
+  }
+  .invite-page .rsvp-form .button {
+    margin-top: 12px;
+  }
+  .invite-page .rsvp-result:empty {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.invite-page) {
+    scroll-snap-type: none;
+  }
+}
+
 .preview-banner {
   display: flex;
   align-items: center;
