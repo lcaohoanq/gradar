@@ -1,11 +1,14 @@
 import type { Invite } from '../data/invites'
 import { photos } from '../data/photos'
-import { archive, event, formatEventDate, formatEventTime } from '../data/event'
+import { event, formatEventDate, formatEventTime } from '../data/event'
 import SamplePhoto from './SamplePhoto'
 
 export default function ScrapbookCover({ invite }: { invite: Invite }) {
   return (
     <section className="cover" aria-labelledby="cover-title">
+      <div className="cover-image">
+        <SamplePhoto photo={photos[0]} number="01" priority />
+      </div>
       <div className="cover-copy">
         {/* <p className="eyebrow">
           <span className="small-cross" aria-hidden="true">
@@ -39,16 +42,6 @@ export default function ScrapbookCover({ invite }: { invite: Invite }) {
             Xem thông tin buổi lễ <span aria-hidden="true">↓</span>
           </a>
         </div>
-      </div>
-      <div className="cover-image">
-        {/* <div className="cover-image-heading meta">
-          <span>Hồ sơ hình ảnh / 01</span>
-          <span>{archive.year}</span>
-        </div> */}
-        <SamplePhoto photo={photos[0]} number="01" priority />
-        {/* <p className="image-disclaimer">
-          Hình ảnh minh họa bố cục, không phải địa điểm buổi lễ.
-        </p> */}
       </div>
       {/* <div className="cover-bottom meta">
         <span>Một chương khép lại. Một hành trình mở ra.</span>
