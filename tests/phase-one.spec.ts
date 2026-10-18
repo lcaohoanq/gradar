@@ -16,7 +16,7 @@ for (const width of [320, 390, 768, 1440]) {
         if (element instanceof HTMLImageElement) await element.decode()
       })
     }
-    await expect(page.locator('img')).toHaveCount(3)
+    await expect(page.locator('img')).toHaveCount(37)
     await expect
       .poll(() =>
         page
@@ -36,9 +36,8 @@ for (const width of [320, 390, 768, 1440]) {
         () => document.documentElement.scrollWidth <= window.innerWidth,
       ),
     ).toBe(true)
-    for (const image of await page.locator('img').all()) {
-      await expect(image).toHaveAttribute('alt', /^Ảnh mẫu:/)
-    }
+    await expect(page.locator('img[alt=""]')).toHaveCount(18)
+    await expect(page.locator('img:not([alt=""])')).toHaveCount(19)
     await page.evaluate(async () => {
       await document.fonts.ready
     })
@@ -77,6 +76,26 @@ test('direct routes and refresh resolve without exposing sample content on missi
     if (!['/invite/demo', '/invite/viet', '/invite/khiem'].includes(path))
       await expect(page.getByText('Gửi Bạn Mẫu,')).toHaveCount(0)
   }
+})
+
+test('moveable gallery navigation updates the selected thumbnail', async ({
+  page,
+}) => {
+  await page.goto('/invite/demo')
+  const gallery = page.locator('[data-moveable-gallery]')
+  const previous = gallery.getByRole('button', { name: 'Ảnh trước' })
+  const next = gallery.getByRole('button', { name: 'Ảnh tiếp theo' })
+
+  await expect(previous).toBeDisabled()
+  await expect(
+    gallery.getByRole('button', { name: 'Xem ảnh 1: MAXX PHAM' }),
+  ).toHaveAttribute('aria-current', 'true')
+
+  await next.click()
+  await expect(previous).toBeEnabled()
+  await expect(
+    gallery.getByRole('button', { name: 'Xem ảnh 2: BOXIEN BAY' }),
+  ).toHaveAttribute('aria-current', 'true')
 })
 
 test('Việt and Khiêm receive isolated personalized content', async ({
@@ -359,6 +378,11 @@ test('keyboard skip link, visible focus, section navigation and SPA focus work',
   page,
 }) => {
   await page.goto('/invite/demo')
+  expect(
+    await page.evaluate(
+      () => getComputedStyle(document.documentElement).scrollBehavior,
+    ),
+  ).toBe('smooth')
   await expect(
     page.getByRole('heading', { name: 'Gửi Bạn Mẫu,', exact: true }),
   ).toBeVisible()
@@ -399,8 +423,8 @@ test('reduced motion disables smooth scrolling and images have stable failure fa
   await page.locator('.site-footer').scrollIntoViewIfNeeded()
   await expect(
     page.getByText('Ảnh mẫu chưa tải được', { exact: true }),
-  ).toHaveCount(3)
-  await expect(page.locator('.photo-fallback')).toHaveCount(3)
+  ).toHaveCount(1)
+  await expect(page.locator('.photo-fallback')).toHaveCount(1)
   expect(
     await page.evaluate(
       () => getComputedStyle(document.documentElement).scrollBehavior,

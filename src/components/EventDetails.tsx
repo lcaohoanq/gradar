@@ -13,35 +13,35 @@ import {
 export default function EventDetails() {
   const googleCalendarUrl = createGoogleCalendarUrl(event, archive)
   const details = [
-    ['Tên buổi lễ', event.title],
-    ['Người tốt nghiệp', archive.fullName],
-    ['Trường / đơn vị tổ chức', event.organizer],
+    // ['Tên buổi lễ', event.title],
+    // ['Người tốt nghiệp', archive.fullName],
+    // ['Trường / đơn vị tổ chức', event.organizer],
     ['Ngày', formatEventDate(event.date)],
     ['Giờ bắt đầu', formatEventTime(event.startTime)],
     ['Giờ kết thúc', formatEventTime(event.endTime)],
-    ['Múi giờ', event.timezone],
+    // ['Múi giờ', event.timezone],
     ['Địa điểm', event.venue],
     ['Địa chỉ', event.address],
     ['Hướng dẫn đến nơi / gửi xe', event.arrivalNotes],
-    ['Trang phục & lưu ý', event.practicalNotes],
-    [
-      'Đi cùng người thân / bạn bè',
-      event.allowPlusOne === null
-        ? null
-        : event.allowPlusOne
-          ? 'Được phép'
-          : 'Không áp dụng',
-    ],
-    [
-      'Số khách tối đa',
-      formatGuestLimit(event.allowPlusOne, event.maxGuestCount),
-    ],
-    [
-      'Hạn hồi âm',
-      event.rsvpBeforeDate
-        ? `Trước ngày ${formatEventDate(event.rsvpBeforeDate)}`
-        : null,
-    ],
+    // ['Trang phục & lưu ý', event.practicalNotes],
+    // [
+    //   'Đi cùng người thân / bạn bè',
+    //   event.allowPlusOne === null
+    //     ? null
+    //     : event.allowPlusOne
+    //       ? 'Được phép'
+    //       : 'Không áp dụng',
+    // ],
+    // [
+    //   'Số khách tối đa',
+    //   formatGuestLimit(event.allowPlusOne, event.maxGuestCount),
+    // ],
+    // [
+    //   'Hạn hồi âm',
+    //   event.rsvpBeforeDate
+    //     ? `Trước ngày ${formatEventDate(event.rsvpBeforeDate)}`
+    //     : null,
+    // ],
   ]
   return (
     <section
@@ -89,7 +89,7 @@ export default function EventDetails() {
               rel="noreferrer"
               aria-describedby="calendar-help"
             >
-              Thêm vào Google Calendar <span aria-hidden="true">↗</span>
+              Thêm vào lịch <span aria-hidden="true">↗</span>
             </a>
           ) : (
             <button
@@ -98,7 +98,7 @@ export default function EventDetails() {
               disabled
               aria-describedby="calendar-help"
             >
-              Thêm vào Google Calendar <span aria-hidden="true">↗</span>
+              Thêm vào lịch <span aria-hidden="true">↗</span>
             </button>
           )}
           {event.directionsUrl ? (
@@ -122,14 +122,14 @@ export default function EventDetails() {
             </button>
           )}
         </div>
-        <p className="control-help" id="calendar-help">
+        {/* <p className="control-help" id="calendar-help">
           Mở sẵn sự kiện 09h00–12h00 GMT+7; bạn chỉ cần kiểm tra và bấm Lưu.
         </p>
         <p className="control-help" id="directions-help">
           {event.directionsUrl
             ? 'Mở địa điểm đã cung cấp trên Google Maps trong một tab mới.'
             : 'Đường dẫn bản đồ chưa được xác nhận.'}
-        </p>
+        </p> */}
       </div>
     </section>
   )

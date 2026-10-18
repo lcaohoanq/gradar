@@ -18,7 +18,7 @@ const statuses: Array<{
   { value: 'attending', label: 'Mình sẽ đến', description: 'Attending' },
   {
     value: 'declined',
-    label: 'Tiếc là mình không thể',
+    label: 'Tiếc là mình bận rồi',
     description: 'Can’t make it',
   },
   { value: 'maybe', label: 'Mình chưa chắc', description: 'Not sure yet' },
@@ -115,7 +115,7 @@ export default function RSVPPreview({ invite }: Props) {
           <br />
           <em>be there?</em>
         </h2>
-        <p>Một lời hẹn nhỏ, một niềm vui lớn.</p>
+        {/* <p>Một lời hẹn nhỏ, một niềm vui lớn.</p>
         {event.rsvpBeforeDate && (
           <p className="rsvp-deadline">
             Hạn hồi âm: trước ngày {formatEventDate(event.rsvpBeforeDate)}.
@@ -131,7 +131,7 @@ export default function RSVPPreview({ invite }: Props) {
         </span>
         <p className="control-help" id="rsvp-help">
           {help}
-        </p>
+        </p> */}
       </div>
       <form
         className="rsvp-form"
@@ -139,7 +139,7 @@ export default function RSVPPreview({ invite }: Props) {
         onSubmit={handleSubmit}
       >
         <fieldset disabled={disabled}>
-          <legend>Bạn sẽ đến chứ?</legend>
+          <legend>Điền một chút thông tin để mình biết nha</legend>
           <div className="rsvp-options">
             {statuses.map((option) => (
               <label className="rsvp-option" key={option.value}>
@@ -156,7 +156,7 @@ export default function RSVPPreview({ invite }: Props) {
                 />
                 <span>
                   {option.label}
-                  <small lang="en">{option.description}</small>
+                  {/* <small lang="en">{option.description}</small> */}
                 </span>
               </label>
             ))}
@@ -208,8 +208,8 @@ export default function RSVPPreview({ invite }: Props) {
             {submitting
               ? 'Đang gửi…'
               : saved
-                ? 'Cập nhật lời hồi âm'
-                : 'Gửi lời hồi âm'}{' '}
+                ? 'Cập nhật lời xác nhận'
+                : 'Gửi lời xác nhận'}{' '}
             <span aria-hidden="true">↗</span>
           </button>
         </fieldset>

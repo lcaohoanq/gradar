@@ -12,14 +12,14 @@ export type SamplePhoto = {
 export const photos: SamplePhoto[] = [
   {
     id: 'courtyard',
-    src: '/photos/courtyard.webp',
+    src: '/photos/graduation-fit.png',
     width: 1000,
     height: 1250,
     alt: 'Ảnh mẫu: sân trong với hàng cột vòm bằng đá và cây cọ, chụp bởi Alban.',
     caption: 'Khoảng sân & những vòm nắng',
     photographer: 'Alban',
     source:
-      'https://unsplash.com/photos/courtyard-with-arched-walkway-and-palm-trees-C1sreZSCk5o',
+      '/photos/graduation-fit.png',
   },
   {
     id: 'books',

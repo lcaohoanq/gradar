@@ -1,5 +1,4 @@
-import { photos } from '../data/photos'
-import SamplePhoto from './SamplePhoto'
+import FramerMoveableThumbnails from '@/components/ui/framer-moveable-thumbnails'
 
 export default function MemoryGallery() {
   return (
@@ -13,18 +12,15 @@ export default function MemoryGallery() {
             <em>worth keeping.</em>
           </h2>
         </div>
-        <p>
+        {/* <p>
           Chỗ dành cho những tấm ảnh thật và câu chuyện của chúng mình. Hiện
           tại, đây là những hình ảnh mẫu để hình dung cuốn lưu trữ nhỏ này.
-        </p>
+        </p> */}
       </div>
-      <div className="gallery-grid">
-        <SamplePhoto photo={photos[1]} number="02" />
-        <SamplePhoto photo={photos[2]} number="03" />
-      </div>
-      <p className="gallery-footnote meta">
-        Ảnh minh họa · Chưa có ảnh kỷ niệm cá nhân · Chưa hỗ trợ phóng to
-      </p>
+      <FramerMoveableThumbnails />
+      {/* <p className="gallery-footnote meta">
+        Ảnh minh họa · Kéo, vuốt hoặc chọn ảnh thu nhỏ để xem
+      </p> */}
     </section>
   )
 }

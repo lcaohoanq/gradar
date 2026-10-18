@@ -16,7 +16,7 @@ export default function InvitePage() {
     <>
       <ScrapbookCover invite={invite} />
       <MemoryGallery />
-      <PersonalNote invite={invite} />
+      {/* <PersonalNote invite={invite} /> */}
       <EventDetails />
       <RSVPPreview invite={invite} />
       <div className="closing section-space">

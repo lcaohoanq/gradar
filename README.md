@@ -1,6 +1,6 @@
 # Hoàng’s Graduation Archive
 
-A local **development preview** built with React, Vite, TypeScript, React Router, plain CSS, and Supabase. This is unfinished and must not yet be shared as a production invitation. The full product plan remains in [plans.md](plans.md).
+A local **development preview** built with React, Vite, TypeScript, React Router, Tailwind CSS, shadcn-compatible project conventions, and Supabase. This is unfinished and must not yet be shared as a production invitation. The full product plan remains in [plans.md](plans.md).
 
 ## Run locally
 
@@ -62,6 +62,7 @@ The production preview is http://127.0.0.1:4173/invite/demo. `typecheck` uses Ty
 | `supabase/functions/notify-rsvp/`                 | Validates queued email jobs and sends RSVP notifications through Resend.                    |
 | `public/photos/`                                  | Locally stored, cropped, compressed WebP samples.                                          |
 | `src/components/`                                 | Header, hero, photos, gallery, note, event details, RSVP preview, loading state, footer.   |
+| `src/components/ui/`                              | shadcn-style reusable UI components, including the moveable thumbnail gallery.             |
 | `src/pages/`                                      | Introduction, sample invitation, and missing-page states.                                  |
 | `src/styles/tokens.css`                           | Exact palette, fonts, spacing tokens.                                                      |
 | `src/styles/global.css`, `src/styles/archive.css` | Shared and responsive page styling.                                                        |
