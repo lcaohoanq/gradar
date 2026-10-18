@@ -1,0 +1,229 @@
+import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { event, formatEventDate } from '../data/event'
+import type { Invite } from '../data/invites'
+import {
+  getRsvp,
+  rsvpConfigured,
+  submitRsvp,
+  type RsvpStatus,
+} from '../services/rsvp'
+
+const statuses: Array<{
+  value: RsvpStatus
+  label: string
+  description: string
+}> = [
+  { value: 'attending', label: 'Mình sẽ đến', description: 'Attending' },
+  {
+    value: 'declined',
+    label: 'Tiếc là mình không thể',
+    description: 'Can’t make it',
+  },
+  { value: 'maybe', label: 'Mình chưa chắc', description: 'Not sure yet' },
+]
+
+type Props = {
+  invite: Invite
+}
+
+export default function RSVPPreview({ invite }: Props) {
+  const [searchParams] = useSearchParams()
+  const accessToken = searchParams.get('key') ?? ''
+  const canConnect =
+    invite.slug !== 'demo' && Boolean(accessToken) && rsvpConfigured
+  const [status, setStatus] = useState<RsvpStatus | ''>('')
+  const [partySize, setPartySize] = useState(1)
+  const [message, setMessage] = useState('')
+  const [loading, setLoading] = useState(canConnect)
+  const [submitting, setSubmitting] = useState(false)
+  const [invalidLink, setInvalidLink] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const [requestError, setRequestError] = useState(false)
+
+  useEffect(() => {
+    if (!canConnect) return
+    let cancelled = false
+    getRsvp(invite.slug, accessToken)
+      .then((response) => {
+        if (cancelled) return
+        if (!response) {
+          setInvalidLink(true)
+          return
+        }
+        setStatus(response.status ?? '')
+        setPartySize(response.partySize)
+        setMessage(response.message)
+      })
+      .catch(() => {
+        if (!cancelled) setRequestError(true)
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [accessToken, canConnect, invite.slug])
+
+  const disabled = !canConnect || loading || submitting || invalidLink
+  const help = (() => {
+    if (invite.slug === 'demo')
+      return 'Đây là lời mời minh họa nên phản hồi không được lưu.'
+    if (!rsvpConfigured)
+      return 'Kết nối RSVP chưa được cấu hình trong bản dựng này.'
+    if (!accessToken)
+      return 'Liên kết này chưa có mã hồi âm. Hãy mở đúng đường dẫn riêng được gửi cho bạn.'
+    if (invalidLink) return 'Mã hồi âm không hợp lệ hoặc đã ngừng hoạt động.'
+    if (loading) return 'Đang kiểm tra phản hồi trước đó…'
+    return 'Phản hồi được lưu riêng cho lời mời này và có thể cập nhật lại.'
+  })()
+
+  async function handleSubmit(formEvent: FormEvent<HTMLFormElement>) {
+    formEvent.preventDefault()
+    if (!status || disabled) return
+    setSubmitting(true)
+    setSaved(false)
+    setRequestError(false)
+    try {
+      const response = await submitRsvp(invite.slug, accessToken, {
+        status,
+        partySize: status === 'attending' ? partySize : 1,
+        message,
+      })
+      if (!response) throw new Error('RSVP_EMPTY_RESPONSE')
+      setPartySize(response.partySize)
+      setMessage(response.message)
+      setSaved(true)
+    } catch {
+      setRequestError(true)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <section
+      className="rsvp-preview section-space"
+      aria-labelledby="rsvp-title"
+    >
+      <div className="rsvp-intro">
+        <p className="eyebrow">04 / Một lời hồi âm</p>
+        <h2 id="rsvp-title">
+          Will you
+          <br />
+          <em>be there?</em>
+        </h2>
+        <p>Một lời hẹn nhỏ, một niềm vui lớn.</p>
+        {event.rsvpBeforeDate && (
+          <p className="rsvp-deadline">
+            Hạn hồi âm: trước ngày {formatEventDate(event.rsvpBeforeDate)}.
+          </p>
+        )}
+        {event.allowPlusOne && (
+          <p className="rsvp-policy">
+            Bạn có thể đi cùng thêm người; hiện không giới hạn số lượng.
+          </p>
+        )}
+        <span className="rsvp-badge">
+          RSVP · {canConnect ? 'Phản hồi riêng' : 'Chưa khả dụng'}
+        </span>
+        <p className="control-help" id="rsvp-help">
+          {help}
+        </p>
+      </div>
+      <form
+        className="rsvp-form"
+        aria-describedby="rsvp-help rsvp-result"
+        onSubmit={handleSubmit}
+      >
+        <fieldset disabled={disabled}>
+          <legend>Bạn sẽ đến chứ?</legend>
+          <div className="rsvp-options">
+            {statuses.map((option) => (
+              <label className="rsvp-option" key={option.value}>
+                <input
+                  type="radio"
+                  name="status"
+                  value={option.value}
+                  checked={status === option.value}
+                  onChange={() => {
+                    setStatus(option.value)
+                    setSaved(false)
+                  }}
+                  required
+                />
+                <span>
+                  {option.label}
+                  <small lang="en">{option.description}</small>
+                </span>
+              </label>
+            ))}
+          </div>
+          {status === 'attending' && (
+            <label className="party-size-label" htmlFor="rsvp-party-size">
+              Tổng số người tham dự, tính cả bạn
+              <input
+                id="rsvp-party-size"
+                name="partySize"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                step={1}
+                value={partySize}
+                onChange={(inputEvent) => {
+                  const nextValue = inputEvent.currentTarget.valueAsNumber
+                  setPartySize(
+                    Number.isFinite(nextValue)
+                      ? Math.max(1, Math.floor(nextValue))
+                      : 1,
+                  )
+                  setSaved(false)
+                }}
+                required
+              />
+            </label>
+          )}
+          <label className="message-label" htmlFor="rsvp-message">
+            Gửi Hoàng một lời nhắn <span>(không bắt buộc)</span>
+          </label>
+          <textarea
+            id="rsvp-message"
+            name="message"
+            rows={4}
+            maxLength={500}
+            value={message}
+            onChange={(inputEvent) => {
+              setMessage(inputEvent.currentTarget.value)
+              setSaved(false)
+            }}
+            placeholder="Chỗ dành cho lời nhắn của bạn…"
+            aria-describedby="message-help"
+          />
+          <p className="control-help" id="message-help">
+            {message.length}/500 ký tự
+          </p>
+          <button className="button button-solid" type="submit">
+            {submitting
+              ? 'Đang gửi…'
+              : saved
+                ? 'Cập nhật lời hồi âm'
+                : 'Gửi lời hồi âm'}{' '}
+            <span aria-hidden="true">↗</span>
+          </button>
+        </fieldset>
+        <p
+          className="rsvp-result"
+          id="rsvp-result"
+          role={saved || requestError ? 'status' : undefined}
+          aria-live="polite"
+        >
+          {saved && 'Hoàng đã nhận được lời hồi âm của bạn. Cảm ơn bạn nhé!'}
+          {requestError &&
+            'Chưa thể lưu phản hồi lúc này. Vui lòng kiểm tra kết nối và thử lại.'}
+        </p>
+      </form>
+    </section>
+  )
+}

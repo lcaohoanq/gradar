@@ -1,0 +1,96 @@
+# Hoàng’s Graduation Archive
+
+A local **development preview** built with React, Vite, TypeScript, React Router, plain CSS, and Supabase. This is unfinished and must not yet be shared as a production invitation. The full product plan remains in [plans.md](plans.md).
+
+## Run locally
+
+Use Node.js 24+ (verified with 26.2.0) and npm. The visual preview works without credentials. Live RSVP additionally requires the Supabase migration and the public browser configuration shown in `.env.example`.
+
+```bash
+npm ci
+npm run dev
+```
+
+Open **http://127.0.0.1:5173/invite/demo**. The introduction is at http://127.0.0.1:5173/.
+
+Fictional test invitations:
+
+- Việt: **http://127.0.0.1:5173/invite/viet**
+- Khiêm: **http://127.0.0.1:5173/invite/khiem**
+
+Use the complete private URLs from `.rsvp-test-links.local`; the plain routes above cannot submit RSVP. The private dashboard URL is stored in `.admin-rsvp-link.local`.
+
+```bash
+npm run lint
+npm run typecheck
+npm run build
+npm run preview -- --port 4173
+```
+
+The production preview is http://127.0.0.1:4173/invite/demo. `typecheck` uses TypeScript project references (`tsc -b`), with no JavaScript emitted. `build` checks types and writes the static site to `dist/`.
+
+## Development checkpoint
+
+- `/` introduces the archive and links to the sample, without listing guests.
+- `/invite/demo` is the generic sample. `/invite/viet` and `/invite/khiem` are two explicitly fictional development guests with separate greetings and notes.
+- `/invite/:unknown` and `/invite` show invitation help. Other paths show a designed 404 page. These are client-side pages; Vite serves the SPA with HTTP 200.
+- Route code loads lazily with an accessible status fallback and no artificial delay.
+- Hero, gallery, note, event details, progressively enabled RSVP form, and footer are responsive.
+- Three local stock photographs are explicitly marked as sample imagery. Sources, licenses, modifications, and replacement steps are in [docs/IMAGE_CREDITS.md](docs/IMAGE_CREDITS.md).
+- Host-supplied facts from `note.txt` are populated: Lưu Cao Hoàng (hoanglc), LỄ TỐT NGHIỆP FPTU HCM 2026, Đại học FPT HCM, 07/11/2026 from 09:00 to 12:00 GMT+7, Nhà văn hóa Sinh viên TP.HCM, its full supplied address and map URL, basement parking at 5,000đ/vehicle, and an RSVP deadline **before 07/11/2026**.
+- Guests may bring additional people with no stated limit. Dress/other notes remain `null` because the source says `N/A`; the UI displays “Chưa xác nhận.” The supplied GMT+7 is retained as a fixed offset. The Google Calendar link converts it to UTC, preserving 09:00–12:00 without requiring an inferred IANA timezone.
+- The guest section in `note.txt` is still blank. At the host’s request, the typed registry contains two fictional test guests: Việt (`viet`) and Khiêm (`khiem`). Their relationship labels and distinct notes are drafted development content and visibly marked as test content.
+- `src/data/copy.ts` holds drafted invitation and thank-you wording in the requested “mình–bạn” voice. Guest-specific notes remain samples, and photo work is deferred at the host’s request.
+- “Thêm vào Google Calendar” opens a prefilled event for the guest to save, and “Xem đường đi” opens the supplied Google Maps URL.
+- RSVP is enabled only for a configured build opened through a valid private guest link. The generic demo and links without a key remain disabled with an explanation.
+- Five Supabase migrations are applied to project `tnzqawyybncszatyxfqc`. They create private RSVP storage, seed two fictional guests, expose token-checked guest/admin RPCs, add an email job queue, and connect the queue to an active Edge Function.
+- `/admin/rsvp?key=…` summarizes invitees, responses, attendance totals, accompanying people, messages, and update times. Its private 256-bit URL is not linked from the public interface.
+- Email notification delivery is active. Resend configuration is encrypted in Supabase Vault; each RSVP insert/update creates a protected job and sends one idempotent notification.
+- There is no deployment, Git initialization, or invitation sending.
+
+## Editing locations
+
+| Location                                          | Purpose                                                                                    |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `src/data/event.ts`                               | Shared archive identity and all unresolved event fields. Keep unknown values `null`.       |
+| `src/data/invites.ts`                             | Typed invitation registry containing `demo` plus fictional test guests `viet` and `khiem`. |
+| `src/data/copy.ts`                                | Shared invitation and thank-you drafts in the requested voice.                             |
+| `src/data/photos.ts`                              | Image paths, alt text, captions, dimensions, and photographer/source links.                |
+| `src/services/calendar.ts`                        | Builds a prefilled Google Calendar event link from the shared event facts.                  |
+| `src/services/rsvp.ts`                            | Typed calls to the private RSVP read/update RPC functions.                                 |
+| `supabase/migrations/`                            | RSVP tables, RLS, revoked table access, token-checked RPCs, and fictional test guests.      |
+| `supabase/functions/notify-rsvp/`                 | Validates queued email jobs and sends RSVP notifications through Resend.                    |
+| `public/photos/`                                  | Locally stored, cropped, compressed WebP samples.                                          |
+| `src/components/`                                 | Header, hero, photos, gallery, note, event details, RSVP preview, loading state, footer.   |
+| `src/pages/`                                      | Introduction, sample invitation, and missing-page states.                                  |
+| `src/styles/tokens.css`                           | Exact palette, fonts, spacing tokens.                                                      |
+| `src/styles/global.css`, `src/styles/archive.css` | Shared and responsive page styling.                                                        |
+| `src/App.tsx`                                     | Routes, lazy loading, preview label, navigation focus.                                     |
+| `index.html`                                      | Vietnamese language, preview metadata, favicon and fonts.                                  |
+
+Read [docs/PLACEHOLDERS.md](docs/PLACEHOLDERS.md) before replacing any sample content. Confirm all factual information with Hoàng. Google Calendar requires a title, date, start/end time, UTC offset, venue, and address; map navigation requires `directionsUrl`. RSVP accepts the existing `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY` names or their `VITE_` aliases, plus a `?key=` value that matches the guest's stored token hash. `SUPABASE_SECRET_KEY` is never exposed to browser code.
+
+Fonts are DM Serif Display, Be Vietnam Pro, and IBM Plex Mono, requested from Google Fonts using a nonblocking stylesheet and `display=swap`. System serif, sans-serif, and monospace fallbacks preserve readability if the provider is unavailable. Photos have no runtime dependency on Unsplash.
+
+## Browser verification
+
+Build first, then run:
+
+```bash
+npm run build
+npm run test:browser
+```
+
+Playwright starts and stops a local production-preview server on port 4173. The config defaults to `/usr/bin/chromium`; use `CHROMIUM_PATH=/absolute/path/to/chromium npm run test:browser` if needed. No browser download is required when Chromium is already installed.
+
+Checks cover the four requested widths, overflow, image loading and fallbacks, page errors, direct navigation and refresh, missing invitations, keyboard navigation and focus, reduced motion, real pending route chunks, external font failures, calendar file contents, Maps link attributes, disabled-demo behavior, mocked RSVP load/submit/reload, and the private dashboard. Remote database checks additionally cover guest/admin tokens, submission, reload, rollback, invalid values, denied direct table access, and email-job creation. Screenshots are regenerated in `docs/screenshots/`. See [docs/VERIFICATION.md](docs/VERIFICATION.md) for the completed run and limits.
+
+## Limits and next phase
+
+This is still a development preview. Việt and Khiêm are fictional test records, not a production recipient list. RSVP storage, the private dashboard, and email notification delivery are active. An accessible gallery lightbox remains unimplemented, and photos are intentionally not clickable. Google Calendar and map navigation work from the confirmed event data. `.env` and `.env.*` are excluded from Git while `.env.example` documents the configuration contract.
+
+SPA navigation and refresh have only been verified on Vite’s local preview server. A future hosting target must serve `index.html` for frontend routes; its direct-link behavior still needs testing. `noindex, nofollow` discourages indexing of the preview but is not access control. No publication has been performed.
+
+**Phase 2 test personalization and the Phase 3 RSVP foundation are present:** Việt and Khiêm have distinct names, slugs, greetings, notes, and private test-link token hashes. Browser checks cover isolation plus mocked persistence, while remote checks validate the real PostgreSQL functions and permissions. Their photos remain the shared sample set as requested. Remove preview labels only after placeholders are replaced and a deployed browser-to-Supabase check passes.
+
+Setup follows the [Vite guide](https://vite.dev/guide/). Existing `plans.md` and protected directories were preserved.

@@ -1,0 +1,16 @@
+:root {
+  --color-paper: #f7f5f0;
+  --color-ink: #242420;
+  --color-muted: #77736b;
+  --color-accent: #a65d48;
+  --color-border: #d9d4ca;
+  --color-note: #eee9df;
+  --font-display: 'DM Serif Display', Georgia, serif;
+  --font-body: 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-meta: 'IBM Plex Mono', monospace;
+  --content-width: 1080px;
+  --reading-width: 640px;
+  --section-gap: clamp(56px, 10vw, 112px);
+  --radius-card: 4px;
+  --shadow-paper: 0 4px 16px rgb(36 36 32 / 6%);
+}
