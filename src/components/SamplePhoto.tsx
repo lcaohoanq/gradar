@@ -32,9 +32,9 @@ export default function SamplePhoto({
             onError={() => setFailed(true)}
           />
         )}
-        <span className="photo-sample-tag">Ảnh mẫu · Unsplash</span>
+        {/* <span className="photo-sample-tag">Ảnh mẫu · Unsplash</span> */}
       </div>
-      <figcaption>
+      {/* <figcaption>
         <span className="photo-number">{number}</span>
         <span>
           <span className="photo-caption">{photo.caption}</span>
@@ -42,7 +42,7 @@ export default function SamplePhoto({
             Ảnh mẫu: {photo.photographer} <span aria-hidden="true">↗</span>
           </a>
         </span>
-      </figcaption>
+      </figcaption> */}
     </figure>
   )
 }

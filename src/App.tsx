@@ -33,7 +33,7 @@ export default function App() {
         Bản xem trước · Nội dung mẫu, chưa phải lời mời chính thức
       </div>
       <div className="site-shell">
-        <ArchiveHeader />
+        {/* <ArchiveHeader /> */}
         <main id="main-content" tabIndex={-1}>
           <Suspense fallback={<LoadingFallback />}>
             <Routes>
@@ -45,7 +45,7 @@ export default function App() {
             </Routes>
           </Suspense>
         </main>
-        <SiteFooter />
+        {/* <SiteFooter /> */}
       </div>
       <RouteEffects />
     </BrowserRouter>

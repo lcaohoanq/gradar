@@ -20,7 +20,7 @@ export type EventConfig = {
 export const archive = {
   host: 'Hoàng',
   fullName: 'Lưu Cao Hoàng',
-  handle: 'hoanglc',
+  // handle: 'hoanglc',
   year: '2026',
 } as const
 export const unconfirmed = 'Chưa xác nhận'

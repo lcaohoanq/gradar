@@ -7,12 +7,12 @@ export default function ScrapbookCover({ invite }: { invite: Invite }) {
   return (
     <section className="cover" aria-labelledby="cover-title">
       <div className="cover-copy">
-        <p className="eyebrow">
+        {/* <p className="eyebrow">
           <span className="small-cross" aria-hidden="true">
             ✳
           </span>{' '}
           A day to remember
-        </p>
+        </p> */}
         <h1 id="cover-title" lang="en">
           The things
           <br />
@@ -41,14 +41,14 @@ export default function ScrapbookCover({ invite }: { invite: Invite }) {
         </div>
       </div>
       <div className="cover-image">
-        <div className="cover-image-heading meta">
+        {/* <div className="cover-image-heading meta">
           <span>Hồ sơ hình ảnh / 01</span>
           <span>{archive.year}</span>
-        </div>
+        </div> */}
         <SamplePhoto photo={photos[0]} number="01" priority />
-        <p className="image-disclaimer">
+        {/* <p className="image-disclaimer">
           Hình ảnh minh họa bố cục, không phải địa điểm buổi lễ.
-        </p>
+        </p> */}
       </div>
       <div className="cover-bottom meta">
         <span>Một chương khép lại. Một hành trình mở ra.</span>
