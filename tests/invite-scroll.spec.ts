@@ -33,7 +33,7 @@ test(`each section fits one screen at ${width}px and advances with one wheel ste
   await expect(slide.locator('img')).toHaveCSS('object-fit', 'cover')
   if (width === 1440 || width === 320) {
     await gallery.evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
-    await slide.locator('img').evaluate(async (el) => { await el.decode() })
+    await slide.locator('img').evaluate(async (el) => { await (el as HTMLImageElement).decode() })
     await page.screenshot({ path: testInfo.outputPath('gallery.png') })
   }
   const rsvp = page.locator('.rsvp-preview')

@@ -3,7 +3,6 @@ import type { SamplePhoto as Photo } from '../data/photos'
 
 export default function SamplePhoto({
   photo,
-  number,
   priority = false,
 }: {
   photo: Photo

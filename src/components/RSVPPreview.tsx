@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { event, formatEventDate } from '../data/event'
 import type { Invite } from '../data/invites'
 import {
   getRsvp,
@@ -138,6 +137,7 @@ export default function RSVPPreview({ invite }: Props) {
         aria-describedby="rsvp-help rsvp-result"
         onSubmit={handleSubmit}
       >
+        <p className="control-help" id="rsvp-help">{help}</p>
         <fieldset disabled={disabled}>
           <legend>Điền một chút thông tin để mình biết nha</legend>
           <div className="rsvp-options">
@@ -161,7 +161,7 @@ export default function RSVPPreview({ invite }: Props) {
               </label>
             ))}
           </div>
-          {status === 'attending' && (
+          {/* {status === 'attending' && (
             <label className="party-size-label" htmlFor="rsvp-party-size">
               Tổng số người tham dự, tính cả bạn
               <input
@@ -184,9 +184,9 @@ export default function RSVPPreview({ invite }: Props) {
                 required
               />
             </label>
-          )}
+          )} */}
           <label className="message-label" htmlFor="rsvp-message">
-            Gửi Hoàng một lời nhắn <span>(không bắt buộc)</span>
+            Gửi Hoàng một lời nhắn
           </label>
           <textarea
             id="rsvp-message"

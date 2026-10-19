@@ -27,7 +27,7 @@ export const demoInvite: Invite = {
 export const vietInvite: Invite = {
   slug: 'viet',
   name: 'Việt',
-  greeting: 'Gửi Việt,',
+  greeting: 'Hello Việt,',
   relationshipLabel: 'Bạn bè',
   paragraph: invitationCopy.paragraph,
   message:
@@ -39,7 +39,7 @@ export const vietInvite: Invite = {
 export const khiemInvite: Invite = {
   slug: 'khiem',
   name: 'Khiêm',
-  greeting: 'Gửi Khiêm,',
+  greeting: 'Hello Khiêm,',
   relationshipLabel: 'Bạn bè',
   paragraph: invitationCopy.paragraph,
   message:

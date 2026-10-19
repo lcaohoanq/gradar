@@ -3,7 +3,6 @@ import {
   event,
   formatEventDate,
   formatEventTime,
-  formatGuestLimit,
   unconfirmed,
 } from '../data/event'
 import {

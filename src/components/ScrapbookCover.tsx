@@ -1,6 +1,5 @@
 import type { Invite } from '../data/invites'
 import { photos } from '../data/photos'
-import { event, formatEventDate, formatEventTime } from '../data/event'
 import SamplePhoto from './SamplePhoto'
 
 export default function ScrapbookCover({ invite }: { invite: Invite }) {
@@ -30,14 +29,14 @@ export default function ScrapbookCover({ invite }: { invite: Invite }) {
               : 'Lời mời dành riêng cho bạn'}
           </p>
           <h2>{invite.greeting}</h2>
-          <p>{invite.paragraph}</p>
-          <p className="cover-event-summary">
+          <p>{invite.message}</p>
+          {/* <p className="cover-event-summary">
             <span>
               {formatEventDate(event.date)} · {formatEventTime(event.startTime)}
               –{formatEventTime(event.endTime)} · {event.timezone}
             </span>
             <span>{event.venue}</span>
-          </p>
+          </p> */}
           <a href="#event-details" className="text-link cover-link">
             Xem thông tin buổi lễ <span aria-hidden="true">↓</span>
           </a>

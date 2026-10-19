@@ -48,6 +48,18 @@ The production preview is http://127.0.0.1:4173/invite/demo. `typecheck` uses Ty
 - Email notification delivery is active. Resend configuration is encrypted in Supabase Vault; each RSVP insert/update creates a protected job and sends one idempotent notification.
 - There is no deployment, Git initialization, or invitation sending.
 
+## Create invitations from the dashboard
+
+Apply `supabase/migrations/202610190001_manage_invitations.sql` to the existing Supabase project before using this feature. In Supabase SQL Editor, run the entire file. The browser publishable key and server secret key cannot apply database migrations; use SQL Editor or an authorized database/management connection.
+
+Open the private dashboard URL from `.admin-rsvp-link.local`. Under **Thêm khách mời**, enter the name, unique slug, optional greeting, and invitation message, then choose **Tạo link**. The guest appears in the RSVP summary. **Sao chép** copies their private invitation URL; **Xem lời mời** opens it. Links created here can be retrieved again after a refresh. Existing test links remain in `.rsvp-test-links.local` because only their hashes were previously stored.
+
+New guests and personalized wording are stored in Supabase rather than the source registry. Guest profile lookup checks the slug and private token. Only a valid active dashboard token can create guests or retrieve their links. Each new guest receives a separate random 256-bit token; retrying the same creation request after a lost response is safe. The private table retains that token so the host can retrieve the link, while RSVP authorization continues to compare its hash.
+
+Links use the address of the dashboard you opened. A dashboard opened at `127.0.0.1` creates local links. Publish the website and open its dashboard on the public address before copying links for remote guests. Website publication and sending invitations are separate actions.
+
+Verification: `npm run build`, `npm run lint`, and the focused browser suite `npx playwright test tests/invitation-management.spec.ts`. Browser tests mock the Supabase RPC responses. `tests/invitation-permissions.sql` also passes against PostgreSQL 17 with the existing RSVP/dashboard migrations and the new migration: admin authorization, denied direct table reads, validation, duplicate slugs, retry safety, profile/token isolation, guest deactivation, and RSVP persistence. Applying the migration and checking the live project remain separate deployment steps.
+
 ## Editing locations
 
 | Location                                          | Purpose                                                                                    |

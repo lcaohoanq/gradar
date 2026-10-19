@@ -800,9 +800,11 @@ html.invite-paging {
   color: var(--color-accent);
 }
 
-.closing>.meta {
-  color: #6c655b;
-  font-size: 9px;
+.closing-signature {
+  display: block;
+  width: min(280px, 100%);
+  height: auto;
+  margin-inline: auto;
 }
 
 .site-footer {
@@ -1324,3 +1326,37 @@ html.invite-paging {
     width: calc(100% - 40px);
   }
 }
+.invitation-manager {
+  margin-block: 2rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--color-border);
+}
+.invitation-manager fieldset {
+  border: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.invitation-manager label {
+  display: grid;
+  gap: .4rem;
+  min-width: 0;
+}
+.invitation-manager input,
+.invitation-manager textarea {
+  width: 100%;
+  min-width: 0;
+  padding: .75rem;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.invitation-manager textarea { resize: vertical; }
+.invitation-manager small { font-size: .8rem; }
+.invitation-manager .button { justify-self: start; }
+.invitation-links { list-style: none; padding: 0; }
+.invitation-links li { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; margin-block: 1.5rem; }
+.invitation-links label { flex: 1 1 260px; }

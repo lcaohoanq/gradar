@@ -1,7 +1,5 @@
 import { lazy, Suspense, useEffect, useRef } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
-import ArchiveHeader from './components/ArchiveHeader'
-import SiteFooter from './components/SiteFooter'
 import LoadingFallback from './components/LoadingFallback'
 
 const HomePage = lazy(() => import('./pages/HomePage'))
