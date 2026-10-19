@@ -35,7 +35,10 @@ async function callRsvpRpc<T>(
   functionName:
     | 'get_guest_rsvp'
     | 'submit_guest_rsvp'
-    | 'get_rsvp_dashboard',
+    | 'get_rsvp_dashboard'
+    | 'create_invitation'
+    | 'get_invitation'
+    | 'get_invitation_links',
   body: Record<string, string | number>,
 ): Promise<T> {
   if (!supabaseUrl || !supabaseKey) {
@@ -52,8 +55,36 @@ async function callRsvpRpc<T>(
     body: JSON.stringify(body),
   })
 
-  if (!response.ok) throw new Error('RSVP_REQUEST_FAILED')
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}))
+    throw new Error(error.code === '23505' ? 'INVITATION_SLUG_EXISTS' : 'RSVP_REQUEST_FAILED')
+  }
   return (await response.json()) as T
+}
+
+export type InvitationLink = { guest_slug: string; access_token: string }
+
+export function getInvitationLinks(accessToken: string) {
+  return callRsvpRpc<InvitationLink[]>('get_invitation_links', { p_access_token: accessToken })
+}
+
+export function createInvitation(accessToken: string, values: {
+  slug: string; name: string; greeting: string; message: string; token: string
+}) {
+  return callRsvpRpc<InvitationLink[]>('create_invitation', {
+    p_access_token: accessToken, p_slug: values.slug, p_display_name: values.name,
+    p_greeting: values.greeting, p_message: values.message, p_guest_token: values.token,
+  }).then((rows) => {
+    if (!rows[0]) throw new Error('INVITATION_EMPTY_RESPONSE')
+    return rows[0]
+  })
+}
+
+export function getInvitation(slug: string, accessToken: string) {
+  return callRsvpRpc<Array<{
+    guest_slug: string; display_name: string; greeting: string; invitation_message: string
+  }>>('get_invitation', { p_slug: slug, p_access_token: accessToken })
+    .then((rows) => rows[0] ?? null)
 }
 
 function mapRsvpRow(row: RsvpRow | undefined): RsvpResponse | null {

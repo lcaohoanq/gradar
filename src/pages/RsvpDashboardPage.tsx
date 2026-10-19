@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import InvitationManager from '../components/InvitationManager'
 import {
   getRsvpDashboard,
   rsvpConfigured,
@@ -116,6 +117,7 @@ export default function RsvpDashboardPage() {
 
       {canConnect && !error && (
         <>
+          <InvitationManager key={accessToken} accessToken={accessToken} onCreated={refreshDashboard} />
           <div className="dashboard-summary" aria-label="Tóm tắt RSVP">
             <article>
               <span>Đã mời</span>
