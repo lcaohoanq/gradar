@@ -165,7 +165,7 @@ html.invite-overscrolling {
 
 @media (max-width: 700px) {
   .gallery-title {
-    inset-inline: -20px;
+    display: none;
   }
 }
 
@@ -1594,5 +1594,106 @@ html.invite-overscrolling {
 @media (max-width: 700px) {
   .invite-page > :not(.cover) {
     padding-top: 64px;
+  }
+}
+
+/* Each card follows its image dimensions within the available page area. */
+.invite-page > .gallery {
+  width: 100%;
+  padding-inline: 0;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.invite-page > .gallery .gallery-title {
+  inset-inline: 16px;
+}
+
+.memory-gallery-stack {
+  min-height: 0;
+  container-type: size;
+  isolation: isolate;
+}
+
+.memory-gallery-stack .infinite-gallery-card {
+  width: auto;
+  height: auto;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.memory-gallery-stack .infinite-gallery-card img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(1400px, calc(100cqw - 112px));
+  max-height: calc(100cqh / 1.3);
+}
+
+.memory-gallery-count {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-meta);
+  font-size: 12px;
+}
+
+.memory-gallery-hint {
+  margin: 0;
+  padding-inline: 12px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.gallery-viewer-rotate-hint {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .memory-gallery-stack .infinite-gallery-card img {
+    max-width: calc(100cqw - 24px);
+  }
+}
+
+@media (max-width: 700px) and (orientation: portrait) {
+  .gallery-viewer-rotate-hint {
+    display: block;
+    position: absolute;
+    bottom: max(52px, calc(env(safe-area-inset-bottom) + 40px));
+    left: 12px;
+    right: 12px;
+    margin: 0;
+    color: rgb(255 255 255 / 75%);
+    font-size: 12px;
+    text-align: center;
+    pointer-events: none;
+  }
+}
+
+@media (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
+  .gallery-viewer {
+    padding: 12px max(60px, env(safe-area-inset-right)) 36px max(60px, env(safe-area-inset-left));
+  }
+}
+
+@media (max-height: 600px) and (orientation: landscape) {
+  .invite-page > .gallery {
+    padding-top: 56px;
+    padding-bottom: 12px;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .gallery .gallery-title,
+  .memory-gallery-hint {
+    display: none;
+  }
+
+  .memory-gallery-stack .infinite-gallery-card img {
+    max-width: calc(100cqw - 48px);
   }
 }
