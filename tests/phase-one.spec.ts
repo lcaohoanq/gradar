@@ -16,7 +16,7 @@ for (const width of [320, 390, 768, 1440]) {
         if (element instanceof HTMLImageElement) await element.decode()
       })
     }
-    await expect(page.locator('img')).toHaveCount(37)
+    await expect(page.locator('[data-gallery-card][data-active]')).toHaveCount(1)
     await expect
       .poll(() =>
         page
@@ -36,8 +36,7 @@ for (const width of [320, 390, 768, 1440]) {
         () => document.documentElement.scrollWidth <= window.innerWidth,
       ),
     ).toBe(true)
-    await expect(page.locator('img[alt=""]')).toHaveCount(18)
-    await expect(page.locator('img:not([alt=""])')).toHaveCount(19)
+    await expect(page.locator('img[alt=""]')).toHaveCount(0)
     await page.evaluate(async () => {
       await document.fonts.ready
     })
@@ -78,24 +77,18 @@ test('direct routes and refresh resolve without exposing sample content on missi
   }
 })
 
-test('moveable gallery navigation updates the selected thumbnail', async ({
-  page,
-}) => {
+test('stacked gallery navigation loops through the photo collection', async ({ page }) => {
   await page.goto('/invite/demo')
-  const gallery = page.locator('[data-moveable-gallery]')
-  const previous = gallery.getByRole('button', { name: 'Ảnh trước' })
-  const next = gallery.getByRole('button', { name: 'Ảnh tiếp theo' })
-
-  await expect(previous).toBeDisabled()
-  await expect(
-    gallery.getByRole('button', { name: 'Xem ảnh 1: MAXX PHAM' }),
-  ).toHaveAttribute('aria-current', 'true')
-
-  await next.click()
-  await expect(previous).toBeEnabled()
-  await expect(
-    gallery.getByRole('button', { name: 'Xem ảnh 2: BOXIEN BAY' }),
-  ).toHaveAttribute('aria-current', 'true')
+  const gallery = page.locator('#gallery')
+  const active = gallery.locator('[data-gallery-card][data-active] img')
+  await expect(active).toHaveAttribute('src', '/fpt.jpg')
+  await gallery.locator('[data-infinite-gallery]').focus()
+  await page.keyboard.press('ArrowUp')
+  await expect(active).toHaveAttribute('src', '/l-ch-oAXxq_U4W6w-unsplash.jpg')
+  await page.keyboard.press('ArrowDown')
+  await expect(active).toHaveAttribute('src', '/fpt.jpg')
+  await page.keyboard.press('ArrowDown')
+  await expect(active).toHaveAttribute('src', '/IMG_1644.JPG')
 })
 
 test('Việt and Khiêm receive isolated personalized content', async ({
