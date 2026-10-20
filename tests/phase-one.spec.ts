@@ -145,9 +145,9 @@ test('calendar and map work while RSVP stays disabled without requests or storag
     'Giờ bắt đầu': '09h00',
     'Giờ kết thúc': '12h00',
     'Múi giờ': 'GMT+7',
-    'Địa điểm': 'Nhà văn hóa Sinh viên TP.HCM',
-    'Địa chỉ': 'Số 1 Lưu Hữu Phước, Đông Hòa, Hồ Chí Minh, Vietnam',
-    'Hướng dẫn đến nơi / gửi xe': 'Gửi xe dưới hầm (5.000đ/xe).',
+    'Địa điểm': 'FPT University HCMC',
+    'Địa chỉ': 'Lô E2a-7, Đường D1, Khu Công nghệ cao, Phường Tăng Nhơn Phú, TP. Hồ Chí Minh',
+    'Hướng dẫn đến nơi / gửi xe': 'Chưa xác nhận',
     'Đi cùng người thân / bạn bè': 'Được phép',
     'Số khách tối đa': 'Không giới hạn',
     'Hạn hồi âm': 'Trước ngày 07/11/2026',
@@ -194,7 +194,7 @@ test('calendar and map work while RSVP stays disabled without requests or storag
     '20261107T020000Z/20261107T050000Z',
   )
   expect(googleCalendarUrl.searchParams.get('location')).toBe(
-    'Nhà văn hóa Sinh viên TP.HCM, Số 1 Lưu Hữu Phước, Đông Hòa, Hồ Chí Minh, Vietnam',
+    'FPT University HCMC, Lô E2a-7, Đường D1, Khu Công nghệ cao, Phường Tăng Nhơn Phú, TP. Hồ Chí Minh',
   )
   await expect(googleCalendarLink).toHaveAttribute('target', '_blank')
   await expect(googleCalendarLink).toHaveAttribute('rel', 'noreferrer')
@@ -202,7 +202,7 @@ test('calendar and map work while RSVP stays disabled without requests or storag
   const directionsLink = page.getByRole('link', { name: 'Xem đường đi' })
   await expect(directionsLink).toHaveAttribute(
     'href',
-    'https://maps.app.goo.gl/EJbPnSDckat3zgsN9',
+    'https://maps.app.goo.gl/UUaQjGfEuRA5vrtf9',
   )
   await expect(directionsLink).toHaveAttribute('target', '_blank')
   await expect(directionsLink).toHaveAttribute('rel', 'noreferrer')
