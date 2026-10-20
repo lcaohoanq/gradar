@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test'
+import { galleryUrls, keepGalleryOrder } from './helpers/gallery'
+
+test.beforeEach(async ({ page }) => keepGalleryOrder(page))
 
 for (const [width, height] of [[320, 640], [390, 844], [844, 390], [1440, 900]]) {
   test(`stacked gallery fits landscape photos at ${width}x${height}`, async ({ page }, testInfo) => {
@@ -21,14 +24,14 @@ for (const [width, height] of [[320, 640], [390, 844], [844, 390], [1440, 900]])
     await active.click()
     const viewer = page.getByRole('dialog', { name: 'Xem toàn bộ ảnh' })
     await expect(viewer).toBeVisible()
-    await expect(viewer.locator('img')).toHaveAttribute('src', '/fpt.jpg')
+    await expect(viewer.locator('img')).toHaveAttribute('src', galleryUrls[0])
     await page.keyboard.press('ArrowRight')
-    await expect(viewer.locator('img')).toHaveAttribute('src', '/IMG_1644.JPG')
+    await expect(viewer.locator('img')).toHaveAttribute('src', galleryUrls[1])
 
     await page.keyboard.press('Escape')
     await expect(viewer).toHaveCount(0)
     await expect(gallery.locator('[data-gallery-card][data-active]')).toBeFocused()
-    await expect(gallery.locator('[data-gallery-card][data-active] img')).toHaveAttribute('src', '/IMG_1644.JPG')
+    await expect(gallery.locator('[data-gallery-card][data-active] img')).toHaveAttribute('src', galleryUrls[1])
   })
 }
 
@@ -40,9 +43,9 @@ test('gallery keyboard and wheel controls leave vertical section navigation avai
   await gallery.evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
   await stack.focus()
   await page.keyboard.press('ArrowRight')
-  await expect(active).toHaveAttribute('src', '/IMG_1644.JPG')
+  await expect(active).toHaveAttribute('src', galleryUrls[1])
   await gallery.locator('[data-gallery-card][data-active]').dispatchEvent('wheel', { deltaX: 0, deltaY: 100 })
-  await expect(active).toHaveAttribute('src', '/IMG_1194.jpeg')
+  await expect(active).toHaveAttribute('src', galleryUrls[2])
   await expect.poll(() => gallery.evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2)
   await expect(gallery.getByRole('button', { name: /Ảnh trước|Ảnh tiếp theo/ })).toHaveCount(0)
   await stack.dispatchEvent('wheel', { deltaY: 100, deltaX: 0 })
@@ -52,6 +55,7 @@ test('gallery keyboard and wheel controls leave vertical section navigation avai
 test('touch swipe advances images while portrait and landscape viewers stay usable', async ({ browser }) => {
   const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })
   const page = await context.newPage()
+  await keepGalleryOrder(page)
   await page.goto('/invite/demo')
   await page.locator('#gallery').evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
   const active = page.locator('[data-gallery-card][data-active]')
@@ -61,7 +65,7 @@ test('touch swipe advances images while portrait and landscape viewers stay usab
   await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 320, y }] })
   await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 80, y }] })
   await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-  await expect(active.locator('img')).toHaveAttribute('src', '/IMG_1644.JPG')
+  await expect(active.locator('img')).toHaveAttribute('src', galleryUrls[1])
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await active.click()
   const viewer = page.getByRole('dialog')
@@ -82,7 +86,7 @@ test('every photo keeps its own ratio without empty card borders', async ({ page
   const gallery = page.locator('#gallery')
   await gallery.evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
   await page.locator('[data-infinite-gallery]').focus()
-  for (let i = 0; i < 18; i++) {
+  for (let i = 0; i < galleryUrls.length; i++) {
     const active = page.locator('[data-gallery-card][data-active]')
     await active.locator('img').evaluate(image => (image as HTMLImageElement).decode())
     const dimensions = await active.evaluate(card => {
@@ -96,7 +100,7 @@ test('every photo keeps its own ratio without empty card borders', async ({ page
     expect(dimensions.height).toBeCloseTo(dimensions.photoHeight, 1)
     await page.keyboard.press('ArrowDown')
   }
-  await expect(page.locator('.memory-gallery-count')).toHaveText('1 / 18')
+  await expect(page.locator('[data-gallery-card][data-active] img')).toHaveAttribute('src', galleryUrls[0])
 })
 
 
@@ -107,33 +111,33 @@ test('autoplay pauses on hover, follows wheel direction and resumes after leavin
   const stack = page.locator('[data-infinite-gallery]')
   const active = page.locator('[data-gallery-card][data-active]')
   await gallery.evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
-  await expect(active.locator('img')).toHaveAttribute('src', '/fpt.jpg')
+  await expect(active.locator('img')).toHaveAttribute('src', galleryUrls[0])
   const bounds = await stack.boundingBox()
   const leaveImage = () => page.mouse.move(bounds!.x + 8, bounds!.y + 8)
   await leaveImage()
   await page.clock.fastForward(3100)
-  await expect(active.locator('img')).toHaveAttribute('src', '/IMG_1644.JPG')
+  await expect(active.locator('img')).toHaveAttribute('src', galleryUrls[1])
   await stack.hover()
   await page.clock.fastForward(6200)
-  await expect(active.locator('img')).toHaveAttribute('src', '/IMG_1644.JPG')
+  await expect(active.locator('img')).toHaveAttribute('src', galleryUrls[1])
   await active.dispatchEvent('wheel', { deltaY: -100 })
-  await expect(active.locator('img')).toHaveAttribute('src', '/fpt.jpg')
+  await expect(active.locator('img')).toHaveAttribute('src', galleryUrls[0])
   await page.clock.fastForward(250)
   await active.dispatchEvent('wheel', { deltaY: 100 })
-  await expect(active.locator('img')).toHaveAttribute('src', '/IMG_1644.JPG')
+  await expect(active.locator('img')).toHaveAttribute('src', galleryUrls[1])
   await page.clock.fastForward(3100)
-  await expect(active.locator('img')).toHaveAttribute('src', '/IMG_1644.JPG')
+  await expect(active.locator('img')).toHaveAttribute('src', galleryUrls[1])
   await leaveImage()
   await page.clock.fastForward(3100)
-  await expect(active.locator('img')).toHaveAttribute('src', '/IMG_1194.jpeg')
+  await expect(active.locator('img')).toHaveAttribute('src', galleryUrls[2])
   await active.click()
   const viewer = page.getByRole('dialog')
   await page.clock.fastForward(6200)
-  await expect(viewer.locator('img')).toHaveAttribute('src', '/IMG_1194.jpeg')
+  await expect(viewer.locator('img')).toHaveAttribute('src', galleryUrls[2])
   await page.keyboard.press('Escape')
   await leaveImage()
   await page.clock.fastForward(3100)
-  await expect(active.locator('img')).toHaveAttribute('src', '/IMG_2389.JPEG')
+  await expect(active.locator('img')).toHaveAttribute('src', galleryUrls[3])
 })
 
 test('autoplay advances with real timers while the pointer rests beside the image', async ({ page }) => {
@@ -143,6 +147,6 @@ test('autoplay advances with real timers while the pointer rests beside the imag
   const bounds = await stack.boundingBox()
   await page.mouse.move(bounds!.x + 8, bounds!.y + 8)
   const photo = page.locator('[data-gallery-card][data-active] img')
-  await expect(photo).toHaveAttribute('src', '/fpt.jpg')
-  await expect(photo).toHaveAttribute('src', '/IMG_1644.JPG', { timeout: 6000 })
+  await expect(photo).toHaveAttribute('src', galleryUrls[0])
+  await expect(photo).toHaveAttribute('src', galleryUrls[1], { timeout: 6000 })
 })
