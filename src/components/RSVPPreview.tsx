@@ -158,7 +158,7 @@ export default function RSVPPreview({ invite }: Props) {
       aria-labelledby="rsvp-title"
     >
       <div className="rsvp-intro">
-        <p className="eyebrow">04 / Một lời hồi âm</p>
+        {/* <p className="eyebrow">Một lời hồi âm</p> */}
         <MessageTypewriter
           ref={typewriter}
           message={message}

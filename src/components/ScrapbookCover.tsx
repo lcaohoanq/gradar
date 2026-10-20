@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import type { Invite } from '../data/invites'
 import { photos } from '../data/photos'
 import SamplePhoto from './SamplePhoto'
@@ -5,12 +6,32 @@ import { TiltSlideTransitionNavbar } from './sora-ui/tilt-slide-transition'
 import CoverInvitation from './CoverInvitation'
 
 export default function ScrapbookCover({ invite }: { invite: Invite }) {
+  const coverRef = useRef<HTMLElement>(null)
+  const [entered, setEntered] = useState(false)
+  useEffect(() => {
+    function checkEntry() {
+      const bounds = coverRef.current?.getBoundingClientRect()
+      setEntered(Boolean(bounds && bounds.top <= 2))
+    }
+    checkEntry()
+    window.addEventListener('scroll', checkEntry, { passive: true })
+    window.addEventListener('resize', checkEntry)
+    return () => {
+      window.removeEventListener('scroll', checkEntry)
+      window.removeEventListener('resize', checkEntry)
+    }
+  }, [])
+
   return (
-    <section className="cover" id="home" aria-labelledby="cover-title">
-      <div className="cover-overscroll" aria-hidden="true">
+    <>
+    <section className="cover-intro" aria-label="Cuộn xuống để khám phá lời mời">
+      <div className="cover-intro-hint" aria-hidden="true">
         <span>Cuộn xuống<br />để khám phá<br />lời mời</span>
       </div>
-      <header className="cover-header">
+      <div className="cover-intro-midpoint" aria-hidden="true" />
+    </section>
+    <section ref={coverRef} className="cover" id="home" aria-labelledby="cover-title">
+      <header className="cover-header" data-entered={entered}>
         <TiltSlideTransitionNavbar
           animateSections
           activePage="home"
@@ -35,12 +56,13 @@ export default function ScrapbookCover({ invite }: { invite: Invite }) {
           <br />
           <em>v1.0.0</em>
         </h1>
-        <CoverInvitation invite={invite} />
+        <CoverInvitation invite={invite} active={entered} />
       </div>
       {/* <div className="cover-bottom meta">
         <span>Một chương khép lại. Một hành trình mở ra.</span>
         <span aria-hidden="true">↓</span>
       </div> */}
     </section>
+    </>
   )
 }

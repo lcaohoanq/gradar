@@ -3,10 +3,11 @@ import { expect, test } from '@playwright/test'
 test('one wheel step advances smoothly and momentum stays on the next section', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/invite/demo')
+  await page.locator('.cover').evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
   const gallery = page.locator('.invite-page > .gallery')
   await expect(gallery).toBeAttached()
   await page.evaluate(() => document.fonts.ready)
-  await page.mouse.move(1000, 600)
+  await page.mouse.move(10, 600)
   const start = await page.evaluate(() => scrollY)
   await page.mouse.wheel(0, 100)
   await expect(page.locator('html')).toHaveClass(/invite-paging/)
@@ -26,7 +27,7 @@ test(`each section fits one screen at ${width}px and advances with one wheel ste
   await page.locator('.invite-page').waitFor()
   await page.evaluate(() => document.fonts.ready)
   const sizes = await page.locator('.invite-page > *').evaluateAll(sections => sections.map(section => ({name: section.className, height: section.getBoundingClientRect().height, overflow: section.scrollHeight > section.clientHeight + 1})))
-  expect(sizes.every(section => Math.abs(section.height - height) < 2 && !section.overflow), JSON.stringify(sizes)).toBe(true)
+  expect(sizes.every(section => Math.abs(section.height - (section.name === 'cover-intro' ? Math.min(160, height * 0.18) : height)) < 2 && !section.overflow), JSON.stringify(sizes)).toBe(true)
   const gallery = page.locator('.gallery')
   const slide = gallery.locator('[data-gallery-card][data-active]')
   const frame = await slide.boundingBox()
@@ -98,6 +99,7 @@ for (const width of [320, 1440]) {
   test(`cover navigation opens the matching section at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/invite/demo')
+    await page.locator('.cover').evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
     const navigation = page.getByRole('navigation', { name: 'Main navigation' })
     await expect(navigation).toBeVisible()
     for (const [label, target] of [['Gallery', '#gallery'], ['Info', '#event-details'], ['Home', '#home']]) {
@@ -114,6 +116,7 @@ for (const width of [320, 1440]) {
 
 test('header navigation runs the tilt and slide animations and keeps the destination stable', async ({ page }) => {
   await page.goto('/invite/demo')
+  await page.locator('.cover').evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
   await page.getByRole('link', { name: 'Gallery', exact: true }).click()
   await expect(page.locator('html')).toHaveClass(/tst-section-transition/)
   await expect.poll(() => page.evaluate(() => document.getAnimations().filter(animation => animation instanceof CSSAnimation).map(animation => (animation as CSSAnimation).animationName))).toEqual(expect.arrayContaining(['page-out', 'page-in']))
@@ -127,6 +130,7 @@ for (const fallback of ['reduced motion', 'unsupported browser']) {
     if (fallback === 'reduced motion') await page.emulateMedia({ reducedMotion: 'reduce' })
     else await page.addInitScript(() => { Reflect.deleteProperty(Document.prototype, 'startViewTransition') })
     await page.goto('/invite/demo')
+    await page.locator('.cover').evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
     await page.getByRole('link', { name: 'Info', exact: true }).click()
     await expect.poll(() => page.locator('#event-details').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2)
     await expect(page.locator('html')).not.toHaveClass(/tst-section-transition/)

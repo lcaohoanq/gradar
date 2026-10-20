@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { motion, useInView, useReducedMotion } from 'motion/react'
+import { useInView } from 'motion/react'
 import { InfiniteScrollingImages } from '@/components/ui/infinite-scrolling-images'
 import { galleryImages } from '@/components/ui/gallery-images'
 import GalleryViewer from '@/components/ui/gallery-viewer'
@@ -11,12 +11,6 @@ export default function MemoryGallery() {
   const [isViewing, setIsViewing] = useState(false)
   const sectionRef = useRef<HTMLElement>(null)
   const inView = useInView(sectionRef, { amount: 0.5 })
-  const reducedMotion = useReducedMotion()
-  const visible = inView || reducedMotion
-  const transition = reducedMotion
-    ? { duration: 0 }
-    : { duration: inView ? 2.2 : 0.2, ease: [0.25, 0.1, 0.25, 1] as const }
-
   const closeViewer = () => {
     setIsViewing(false)
     requestAnimationFrame(() => {
@@ -25,19 +19,7 @@ export default function MemoryGallery() {
   }
 
   return (
-    <section ref={sectionRef} id="gallery" className="gallery section-space" aria-labelledby="gallery-title">
-      <h2 id="gallery-title" className="gallery-title">
-        <motion.span
-          initial={false}
-          animate={visible ? { x: 0, opacity: 1 } : { x: -24, opacity: 0 }}
-          transition={transition}
-        >A few things</motion.span>{' '}
-        <motion.em
-          initial={false}
-          animate={visible ? { x: 0, opacity: 1 } : { x: 24, opacity: 0 }}
-          transition={{ ...transition, delay: inView && !reducedMotion ? 2.35 : 0 }}
-        >worth keeping.</motion.em>
-      </h2>
+    <section ref={sectionRef} id="gallery" className="gallery section-space" aria-label="Ảnh kỷ niệm">
       <InfiniteScrollingImages
         className="memory-gallery-stack"
         items={images}
