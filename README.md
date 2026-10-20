@@ -60,6 +60,14 @@ Links use the address of the dashboard you opened. A dashboard opened at `127.0.
 
 Verification: `npm run build`, `npm run lint`, and the focused browser suite `npx playwright test tests/invitation-management.spec.ts`. Browser tests mock the Supabase RPC responses. `tests/invitation-permissions.sql` also passes against PostgreSQL 17 with the existing RSVP/dashboard migrations and the new migration: admin authorization, denied direct table reads, validation, duplicate slugs, retry safety, profile/token isolation, guest deactivation, and RSVP persistence. Applying the migration and checking the live project remain separate deployment steps.
 
+## Gallery photos
+
+Add or remove images in `public/gallery/`; no source list or titles need editing. JPG/JPEG, PNG, WebP, AVIF, and GIF files are discovered automatically, including uppercase extensions and subfolders. Other files are ignored. The existing gallery photos are already in this folder.
+
+Each page load shuffles the collection once, then the carousel and full-screen viewer follow that same order without repeats until the collection loops. An empty folder displays “Chưa có ảnh kỷ niệm.”
+
+During `npm run dev`, adding or removing images reloads the page automatically. For hosting, run `npm run build` and redeploy after changing the folder; the photo list is generated at build time.
+
 ## Editing locations
 
 | Location                                          | Purpose                                                                                    |
@@ -73,6 +81,7 @@ Verification: `npm run build`, `npm run lint`, and the focused browser suite `np
 | `supabase/migrations/`                            | RSVP tables, RLS, revoked table access, token-checked RPCs, and fictional test guests.      |
 | `supabase/functions/notify-rsvp/`                 | Validates queued email jobs and sends RSVP notifications through Resend.                    |
 | `public/photos/`                                  | Locally stored, cropped, compressed WebP samples.                                          |
+| `public/gallery/`                                 | Gallery collection; automatically discovered and shuffled on each page load.                |
 | `src/components/`                                 | Header, hero, photos, gallery, note, event details, RSVP preview, loading state, footer.   |
 | `src/components/ui/`                              | shadcn-style reusable UI components, including the moveable thumbnail gallery.             |
 | `src/pages/`                                      | Introduction, sample invitation, and missing-page states.                                  |

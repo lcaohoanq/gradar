@@ -1,3 +1,4 @@
+import { galleryUrls, keepGalleryOrder } from './helpers/gallery'
 import { expect, test } from '@playwright/test'
 
 for (const width of [320, 390, 768, 1440]) {
@@ -78,17 +79,18 @@ test('direct routes and refresh resolve without exposing sample content on missi
 })
 
 test('stacked gallery navigation loops through the photo collection', async ({ page }) => {
+  await keepGalleryOrder(page)
   await page.goto('/invite/demo')
   const gallery = page.locator('#gallery')
   const active = gallery.locator('[data-gallery-card][data-active] img')
-  await expect(active).toHaveAttribute('src', '/fpt.jpg')
+  await expect(active).toHaveAttribute('src', galleryUrls[0])
   await gallery.locator('[data-infinite-gallery]').focus()
   await page.keyboard.press('ArrowUp')
-  await expect(active).toHaveAttribute('src', '/l-ch-oAXxq_U4W6w-unsplash.jpg')
+  await expect(active).toHaveAttribute('src', galleryUrls.at(-1)!)
   await page.keyboard.press('ArrowDown')
-  await expect(active).toHaveAttribute('src', '/fpt.jpg')
+  await expect(active).toHaveAttribute('src', galleryUrls[0])
   await page.keyboard.press('ArrowDown')
-  await expect(active).toHaveAttribute('src', '/IMG_1644.JPG')
+  await expect(active).toHaveAttribute('src', galleryUrls[1])
 })
 
 test('Việt and Khiêm receive isolated personalized content', async ({
