@@ -1,0 +1,43 @@
+import { expect, test } from '@playwright/test'
+
+for (const width of [320, 1440]) {
+  test(`cover reveals greeting then message then slides up the event link at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/invite/khiem')
+    const copy = page.locator('.invitation-copy')
+    const greeting = copy.locator('h2 .cover-revealing-text > span')
+    const message = copy.locator('p .cover-revealing-text > span')
+    const link = copy.locator('.cover-link')
+    await expect(greeting.last()).toHaveCSS('opacity', '0')
+    await expect(message.first()).toHaveCSS('opacity', '0')
+    await expect(link).toHaveCSS('opacity', '0')
+    await expect(link).toHaveAttribute('tabindex', '-1')
+    const initialSize = await copy.boundingBox()
+    await expect(greeting.first()).toHaveCSS('opacity', '1')
+    await expect(message.last()).toHaveCSS('opacity', '0')
+    await expect(message.first()).toHaveCSS('opacity', '1')
+    await expect(greeting.last()).toHaveCSS('opacity', '1')
+    await expect(link).toHaveCSS('opacity', '0')
+    await expect(message.last()).toHaveCSS('opacity', '1', { timeout: 10_000 })
+    await expect(link).toHaveCSS('opacity', '1')
+    await expect(link).toHaveCSS('transform', 'none')
+    await expect(link).not.toHaveAttribute('tabindex', '-1')
+    const finalSize = await copy.boundingBox()
+    expect(finalSize?.height).toBe(initialSize?.height)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    await link.click()
+    await expect.poll(() => page.locator('#event-details').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2)
+  })
+}
+
+test('cover shows complete text and event link immediately with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/invite/khiem')
+  await expect(page.getByRole('heading', { name: 'Hello Khiêm,' })).toBeVisible()
+  await expect(page.locator('.cover-revealing-text')).toHaveCount(0)
+  const link = page.getByRole('link', { name: 'Xem thông tin buổi lễ' })
+  await expect(link).toHaveCSS('opacity', '1')
+  await expect(link).toHaveCSS('transform', 'none')
+  await link.click()
+  await expect(page).toHaveURL(/#event-details$/)
+})

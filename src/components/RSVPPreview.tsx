@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import type { Invite } from '../data/invites'
+import MessageTypewriter from './MessageTypewriter'
+import type { TypewriterHandle } from './MessageTypewriter'
+import useVietnameseKeyboard from '../hooks/useVietnameseKeyboard'
 import {
   getRsvp,
   rsvpConfigured,
@@ -35,6 +38,9 @@ export default function RSVPPreview({ invite }: Props) {
   const [status, setStatus] = useState<RsvpStatus | ''>('')
   const [partySize, setPartySize] = useState(1)
   const [message, setMessage] = useState('')
+  const messageInput = useRef<HTMLTextAreaElement>(null)
+  const typewriter = useRef<TypewriterHandle>(null)
+  const vietnameseKeyboard = useVietnameseKeyboard()
   const [loading, setLoading] = useState(canConnect)
   const [submitting, setSubmitting] = useState(false)
   const [invalidLink, setInvalidLink] = useState(false)
@@ -67,6 +73,32 @@ export default function RSVPPreview({ invite }: Props) {
   }, [accessToken, canConnect, invite.slug])
 
   const disabled = !canConnect || loading || submitting || invalidLink
+  function focusMessage() {
+    messageInput.current?.focus({ preventScroll: true })
+  }
+
+  function pressTypewriterKey(key: string) {
+    if (disabled || !vietnameseKeyboard.ready) return
+    const input = messageInput.current
+    const start = input?.selectionStart ?? message.length
+    const end = input?.selectionEnd ?? message.length
+    let before = message.slice(0, start)
+    const after = message.slice(end)
+    if (key === 'Backspace' && start === end) {
+      before = Array.from(before).slice(0, -1).join('')
+    }
+    const composed = key === 'Backspace' ? before : vietnameseKeyboard.insert(before, key === 'Enter' ? '\n' : key)
+    const next = composed + after
+    if (next.length > 500) return
+    typewriter.current?.strike(key)
+    setMessage(next)
+    setSaved(false)
+    const caret = composed.length
+    requestAnimationFrame(() => {
+      input?.focus({ preventScroll: true })
+      input?.setSelectionRange(caret, caret)
+    })
+  }
   const help = (() => {
     if (invite.slug === 'demo')
       return 'Đây là lời mời minh họa nên phản hồi không được lưu.'
@@ -76,7 +108,7 @@ export default function RSVPPreview({ invite }: Props) {
       return 'Liên kết này chưa có mã hồi âm. Hãy mở đúng đường dẫn riêng được gửi cho bạn.'
     if (invalidLink) return 'Mã hồi âm không hợp lệ hoặc đã ngừng hoạt động.'
     if (loading) return 'Đang kiểm tra phản hồi trước đó…'
-    return 'Phản hồi được lưu riêng cho lời mời này và có thể cập nhật lại.'
+    return ''
   })()
 
   async function handleSubmit(formEvent: FormEvent<HTMLFormElement>) {
@@ -109,11 +141,14 @@ export default function RSVPPreview({ invite }: Props) {
     >
       <div className="rsvp-intro">
         <p className="eyebrow">04 / Một lời hồi âm</p>
-        <h2 id="rsvp-title">
-          Will you
-          <br />
-          <em>be there?</em>
-        </h2>
+        <MessageTypewriter
+          ref={typewriter}
+          message={message}
+          disabled={disabled || !vietnameseKeyboard.ready}
+          onFocus={focusMessage}
+          onPress={pressTypewriterKey}
+        />
+        {vietnameseKeyboard.failed && <p className="control-help">Chưa tải được bộ gõ trên máy. Bạn có thể nhập tiếng Việt trong ô lời nhắn.</p>}
         {/* <p>Một lời hẹn nhỏ, một niềm vui lớn.</p>
         {event.rsvpBeforeDate && (
           <p className="rsvp-deadline">
@@ -137,6 +172,11 @@ export default function RSVPPreview({ invite }: Props) {
         aria-describedby="rsvp-help rsvp-result"
         onSubmit={handleSubmit}
       >
+        <h2 id="rsvp-title">
+          Will you
+          <br />
+          <em>be there?</em>
+        </h2>
         <p className="control-help" id="rsvp-help">{help}</p>
         <fieldset disabled={disabled}>
           <legend>Điền một chút thông tin để mình biết nha</legend>
@@ -189,13 +229,22 @@ export default function RSVPPreview({ invite }: Props) {
             Gửi Hoàng một lời nhắn
           </label>
           <textarea
+            ref={messageInput}
             id="rsvp-message"
             name="message"
+            lang="vi"
             rows={4}
             maxLength={500}
             value={message}
             onChange={(inputEvent) => {
-              setMessage(inputEvent.currentTarget.value)
+              const next = inputEvent.currentTarget.value
+              let common = 0
+              while (common < message.length && common < next.length && message[common] === next[common]) common++
+              let suffix = 0
+              while (suffix < message.length - common && suffix < next.length - common && message[message.length - 1 - suffix] === next[next.length - 1 - suffix]) suffix++
+              const inserted = Array.from(next.slice(common, next.length - suffix)).at(-1)
+              typewriter.current?.strike(next.length < message.length ? 'Backspace' : inserted === '\n' ? 'Enter' : inserted ?? '')
+              setMessage(next)
               setSaved(false)
             }}
             placeholder="Chỗ dành cho lời nhắn của bạn…"

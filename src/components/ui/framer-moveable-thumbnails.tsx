@@ -68,37 +68,37 @@ const items = [
   },
   {
     id: 12,
-    url: 'https://cdn.21st.dev/assets/mirror/72/726cc39ff592b894a8371166c54a3218a71f9ef320a5d29905480eb5aad919fe.jpg',
+    url: '/l-ch-lw4mZVr3YdI-unsplash.jpg',
     title: 'IKEIMON POVE',
   },
   {
     id: 13,
-    url: 'https://cdn.21st.dev/assets/mirror/04/040e315414ec53eaa9cbd34cb87286eabc9bbeaa359af5e207a4f869d3f058f7.jpg',
+    url: '/l-ch-843R6juWw14-unsplash.jpg',
     title: 'Wildflower Mountain Meadow',
   },
   {
     id: 14,
-    url: 'https://cdn.21st.dev/assets/mirror/c6/c68ec12652dd244b6f56558cafe0258ede7091e4e90f7c950310a4dd9e1d0863.jpg',
+    url: '/l-ch-aPCpBod9OLs-unsplash.jpg',
     title: 'Mountain Valley Vista',
   },
   {
     id: 15,
-    url: 'https://cdn.21st.dev/assets/mirror/1e/1ef7c67a36dda66b4ddb2a63efec1429ff24df9cd271ed636f0f20cd049d576f.jpg',
+    url: '/l-ch-S3jgTJ91pio-unsplash.jpg',
     title: 'Rugged Mountain Terrain',
   },
   {
     id: 16,
-    url: 'https://cdn.21st.dev/assets/mirror/f4/f46e259858c10ad6c5a525513af156da6333f05c7e8bf81b9b41ea13586f805e.jpg',
+    url: '/l-ch-E8p_v32iF44-unsplash.jpg',
     title: 'Mountain Wildflower Bloom',
   },
   {
     id: 17,
-    url: 'https://cdn.21st.dev/assets/mirror/3d/3dff8b99f2c2ba06e55b2b0dbbbd57adcbbfb37b392c04424068fdbc3f6f3724.jpg',
+    url: '/l-ch--mbAcMhlWgA-unsplash.jpg',
     title: 'Mountain River Rapids',
   },
   {
     id: 18,
-    url: 'https://cdn.21st.dev/assets/mirror/7c/7cb8bdab8b5e0e31d921c82286d748020ff94d8fe4f3abde673733a93d78a57a.jpg',
+    url: '/l-ch-oAXxq_U4W6w-unsplash.jpg',
     title: 'Lush Mountain Valley',
   },
 ]
@@ -111,18 +111,38 @@ const GAP = 2
 function FramerMoveableThumbnails() {
   const [index, setIndex] = useState(0)
   const [isDragging, setIsDragging] = useState(false)
+  const [isViewing, setIsViewing] = useState(false)
+  const dialogRef = useRef<HTMLDialogElement | null>(null)
+  const draggedRef = useRef(false)
   const containerRef = useRef<HTMLDivElement | null>(null)
   const x = useMotionValue(0)
 
   useEffect(() => {
-    if (!isDragging && containerRef.current) {
-      const containerWidth = containerRef.current.offsetWidth || 1
-      animate(x, -index * containerWidth, {
+    if (!isViewing) return
+    const dialog = dialogRef.current
+    const previousOverflow = document.body.style.overflow
+    dialog?.showModal()
+    document.body.style.overflow = 'hidden'
+    return () => {
+      dialog?.close()
+      document.body.style.overflow = previousOverflow
+    }
+  }, [isViewing])
+
+  useEffect(() => {
+    const container = containerRef.current
+    if (isDragging || !container) return
+    const updatePosition = () => {
+      animate(x, -index * (container.offsetWidth || 1), {
         type: 'spring',
         stiffness: 300,
         damping: 30,
       })
     }
+    updatePosition()
+    const observer = new ResizeObserver(updatePosition)
+    observer.observe(container)
+    return () => observer.disconnect()
   }, [index, x, isDragging])
 
   return (
@@ -136,7 +156,11 @@ function FramerMoveableThumbnails() {
             dragConstraints={{ left: 0, right: 0 }}
             dragElastic={0.2}
             dragMomentum={false}
-            onDragStart={() => setIsDragging(true)}
+            onPointerDownCapture={() => { draggedRef.current = false }}
+            onDragStart={() => {
+              draggedRef.current = true
+              setIsDragging(true)
+            }}
             onDragEnd={(_, info) => {
               setIsDragging(false)
               const containerWidth = containerRef.current?.offsetWidth || 1
@@ -155,7 +179,17 @@ function FramerMoveableThumbnails() {
             style={{ x }}
           >
             {items.map((item) => (
-              <div key={item.id} data-gallery-slide className="h-[400px] w-full shrink-0">
+              <button
+                key={item.id}
+                type="button"
+                data-gallery-slide
+                className="h-[400px] w-full shrink-0"
+                aria-label={`Xem toàn bộ ảnh: ${item.title}`}
+                tabIndex={items[index].id === item.id ? 0 : -1}
+                onClick={() => {
+                  if (!draggedRef.current) setIsViewing(true)
+                }}
+              >
                 <img
                   src={item.url}
                   alt={item.title}
@@ -164,7 +198,7 @@ function FramerMoveableThumbnails() {
                   loading={item.id === 1 ? 'eager' : 'lazy'}
                   style={{ height: '100%' }}
                 />
-              </div>
+              </button>
             ))}
           </motion.div>
 
@@ -205,6 +239,41 @@ function FramerMoveableThumbnails() {
 
         <Thumbnails index={index} setIndex={setIndex} />
       </div>
+      <dialog
+        ref={dialogRef}
+        className="gallery-viewer"
+        aria-label="Xem toàn bộ ảnh"
+        onClose={() => setIsViewing(false)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) setIsViewing(false)
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowLeft') {
+            event.preventDefault()
+            setIndex((current) => Math.max(0, current - 1))
+          }
+          if (event.key === 'ArrowRight') {
+            event.preventDefault()
+            setIndex((current) => Math.min(items.length - 1, current + 1))
+          }
+        }}
+      >
+        {isViewing && (
+          <>
+            <button type="button" className="gallery-viewer-close" aria-label="Đóng ảnh" onClick={() => setIsViewing(false)}>
+              ×
+            </button>
+            <button type="button" className="gallery-viewer-prev" aria-label="Ảnh trước" disabled={index === 0} onClick={() => setIndex((current) => Math.max(0, current - 1))}>
+              ‹
+            </button>
+            <img src={items[index].url} alt={items[index].title} />
+            <button type="button" className="gallery-viewer-next" aria-label="Ảnh tiếp theo" disabled={index === items.length - 1} onClick={() => setIndex((current) => Math.min(items.length - 1, current + 1))}>
+              ›
+            </button>
+            <p className="gallery-viewer-count">{index + 1} / {items.length}</p>
+          </>
+        )}
+      </dialog>
     </div>
   )
 }

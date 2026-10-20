@@ -1,0 +1,322 @@
+.message-typewriter {
+  --typewriter-glow: #ff7a1a;
+  --typewriter-glow-hi: #ffb070;
+  --typewriter-base-width: 100%;
+  width: 100%;
+  min-width: 0;
+  margin: 24px auto 20px;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+@media (min-width: 1001px) {
+  .invite-page > .rsvp-preview {
+    width: min(1440px, calc(100% - 64px));
+    grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
+    gap: 32px;
+  }
+}
+
+
+.rsvp-intro,
+.rsvp-form {
+  min-width: 0;
+}
+
+.rsvp-form > h2 {
+  margin-bottom: 24px;
+}
+
+.message-typewriter-viewport {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-accent) transparent;
+}
+
+.message-typewriter-viewport > [role="button"] {
+  width: max(100%, calc(var(--typewriter-base-width) * var(--typewriter-zoom)));
+}
+
+.message-typewriter-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 24px;
+  margin-top: 12px;
+}
+
+.message-typewriter-zoom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.message-typewriter-zoom input {
+  width: 120px;
+  min-height: 44px;
+  accent-color: var(--typewriter-glow);
+}
+
+.message-typewriter-zoom output {
+  min-width: 4ch;
+  font-variant-numeric: tabular-nums;
+}
+
+.message-typewriter-drawing {
+  border-radius: 20px;
+  transition: background 0.4s;
+}
+
+.message-typewriter.is-typing .message-typewriter-drawing {
+  background: radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--typewriter-glow) 10%, transparent), transparent 68%);
+}
+
+.message-typewriter [role="button"]:focus-visible {
+  outline: 1px dashed var(--color-accent);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+.message-typewriter svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+}
+
+.message-typewriter .face,
+.message-typewriter .tw-paper {
+  fill: var(--color-paper);
+  stroke: var(--color-muted);
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.message-typewriter .face.top {
+  fill: var(--color-note);
+}
+
+.message-typewriter .face.recess {
+  fill: var(--color-border);
+}
+
+.message-typewriter .detail {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 0.6;
+  vector-effect: non-scaling-stroke;
+}
+
+.message-typewriter .label,
+.message-typewriter .tw-ink {
+  fill: var(--color-ink);
+  font-family: var(--font-meta);
+}
+
+.message-typewriter .bell,
+.message-typewriter .led {
+  fill: var(--color-border);
+  transition: fill 0.25s;
+}
+
+.message-typewriter .bell.hot,
+.message-typewriter.is-typing .led,
+.message-typewriter .tw-strike {
+  fill: var(--typewriter-glow);
+  filter: drop-shadow(0 0 2px var(--typewriter-glow)) drop-shadow(0 0 5px var(--typewriter-glow));
+}
+
+.message-typewriter .tw-strike {
+  font-weight: 500;
+}
+
+.message-typewriter .press {
+  transition: transform 60ms ease-out;
+}
+
+.message-typewriter .press.down {
+  transform: translateY(3px);
+}
+
+.message-typewriter .press .face {
+  transition: fill 0.6s ease-out, stroke 0.6s ease-out;
+}
+
+.message-typewriter .press.lit {
+  filter: drop-shadow(0 0 3px var(--typewriter-glow));
+}
+
+.message-typewriter .press.lit .face {
+  fill: var(--typewriter-glow);
+  stroke: var(--typewriter-glow-hi);
+  transition: none;
+}
+
+.message-typewriter .press.lit .face.top {
+  fill: var(--typewriter-glow-hi);
+}
+
+.message-typewriter [data-part="typewriter-carriage"] {
+  transition: transform 70ms ease-out;
+}
+
+.message-typewriter [data-part="typewriter-carriage"].returning {
+  transition: transform 0.38s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+.message-typewriter [data-part="typewriter-feed"] {
+  transition: transform 0.25s ease-out;
+}
+
+.message-typewriter-caption {
+  margin-top: 8px;
+  font-family: var(--font-meta);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.message-typewriter-start {
+  border: 0;
+  padding: 6px 0;
+  min-height: 44px;
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.message-typewriter-start:disabled {
+  color: var(--color-muted);
+  cursor: default;
+}
+
+.message-typewriter[data-disabled="false"] [data-key],
+.message-typewriter[data-disabled="false"] [data-part="typewriter-lever"] {
+  cursor: pointer;
+}
+
+.message-typewriter[data-disabled="false"] [data-key]:hover .face.top {
+  stroke: var(--typewriter-glow);
+}
+
+@media (max-width: 1000px) {
+  .invite-page > .rsvp-preview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .invite-page .rsvp-form {
+    width: min(100%, 640px);
+    margin-inline: auto;
+  }
+
+  .message-typewriter {
+    --typewriter-base-width: 640px;
+    margin-block: 8px 0;
+  }
+}
+
+@media (max-width: 700px) {
+  .message-typewriter {
+    display: none;
+  }
+}
+
+/* Budget the drawing from the space left below the title, not its width. */
+@media (min-width: 1001px) and (min-height: 650px) {
+  .invite-page > .rsvp-preview {
+    height: 100svh;
+    grid-template-rows: minmax(0, 1fr);
+    padding-block: clamp(72px, 10svh, 96px) 24px;
+    align-items: stretch;
+    align-content: stretch;
+  }
+
+  .invite-page .rsvp-intro {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .invite-page .rsvp-form {
+    align-self: center;
+  }
+
+  .message-typewriter {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    min-height: 0;
+    margin: 8px 0 0;
+  }
+
+  .message-typewriter-viewport {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .message-typewriter-viewport > [role="button"] {
+    width: calc(100% * var(--typewriter-zoom));
+    height: calc(100% * var(--typewriter-zoom));
+  }
+
+  .message-typewriter-drawing,
+  .message-typewriter svg {
+    height: 100%;
+  }
+
+  .message-typewriter-tools {
+    margin-top: 4px;
+  }
+
+  .message-typewriter-caption {
+    margin-top: 0;
+  }
+}
+
+@media (min-width: 1001px) and (min-height: 650px) and (max-height: 800px) {
+  .invite-page .rsvp-form > h2 {
+    margin-bottom: 16px;
+    font-size: 36px;
+  }
+
+  .invite-page .rsvp-form > h2 br {
+    display: none;
+  }
+
+  .invite-page .rsvp-form > h2 em::before {
+    content: ' ';
+  }
+
+  .invite-page .rsvp-option {
+    min-height: 50px;
+    padding-block: 8px;
+  }
+
+  .invite-page .rsvp-form textarea {
+    height: 94px;
+    min-height: 94px;
+  }
+
+  .invite-page .message-label {
+    margin-top: 16px;
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .message-typewriter *,
+  .message-typewriter [data-part="typewriter-carriage"].returning {
+    transition: none;
+  }
+
+  .message-typewriter .press.down {
+    transform: none;
+  }
+}
