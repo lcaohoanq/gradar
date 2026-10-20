@@ -281,7 +281,7 @@ test('a private guest link loads, submits and reloads its RSVP', async ({
   await page.getByRole('radio', { name: /Mình sẽ đến/ }).check()
   await page.getByLabel('Tổng số người tham dự, tính cả bạn').fill('3')
   await page
-    .getByLabel('Gửi Hoàng một lời nhắn')
+    .getByRole('textbox', { name: /^Gửi Hoàng một lời nhắn/ })
     .fill('Hẹn gặp Hoàng tại buổi lễ!')
   await page.getByRole('button', { name: 'Gửi lời hồi âm' }).click()
   await expect(page.getByRole('status')).toHaveText(
@@ -293,7 +293,7 @@ test('a private guest link loads, submits and reloads its RSVP', async ({
   await expect(
     page.getByLabel('Tổng số người tham dự, tính cả bạn'),
   ).toHaveValue('3')
-  await expect(page.getByLabel('Gửi Hoàng một lời nhắn')).toHaveValue(
+  await expect(page.getByRole('textbox', { name: /^Gửi Hoàng một lời nhắn/ })).toHaveValue(
     'Hẹn gặp Hoàng tại buổi lễ!',
   )
   expect(

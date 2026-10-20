@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { ChangeEvent, FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import type { Invite } from '../data/invites'
 import MessageTypewriter from './MessageTypewriter'
@@ -38,6 +38,7 @@ export default function RSVPPreview({ invite }: Props) {
   const [status, setStatus] = useState<RsvpStatus | ''>('')
   const [partySize, setPartySize] = useState(1)
   const [message, setMessage] = useState('')
+  const paperInput = useRef<HTMLTextAreaElement>(null)
   const messageInput = useRef<HTMLTextAreaElement>(null)
   const typewriter = useRef<TypewriterHandle>(null)
   const vietnameseKeyboard = useVietnameseKeyboard()
@@ -73,13 +74,30 @@ export default function RSVPPreview({ invite }: Props) {
   }, [accessToken, canConnect, invite.slug])
 
   const disabled = !canConnect || loading || submitting || invalidLink
+  function activeMessageInput() {
+    return window.matchMedia('(min-width: 1001px) and (hover: hover) and (pointer: fine)').matches
+      ? paperInput.current : messageInput.current
+  }
+
   function focusMessage() {
-    messageInput.current?.focus({ preventScroll: true })
+    activeMessageInput()?.focus({ preventScroll: true })
+  }
+
+  function changeMessage(inputEvent: ChangeEvent<HTMLTextAreaElement>) {
+    const next = inputEvent.currentTarget.value
+    let common = 0
+    while (common < message.length && common < next.length && message[common] === next[common]) common++
+    let suffix = 0
+    while (suffix < message.length - common && suffix < next.length - common && message[message.length - 1 - suffix] === next[next.length - 1 - suffix]) suffix++
+    const inserted = Array.from(next.slice(common, next.length - suffix)).at(-1)
+    typewriter.current?.strike(next.length < message.length ? 'Backspace' : inserted === '\n' ? 'Enter' : inserted ?? '')
+    setMessage(next)
+    setSaved(false)
   }
 
   function pressTypewriterKey(key: string) {
     if (disabled || !vietnameseKeyboard.ready) return
-    const input = messageInput.current
+    const input = activeMessageInput()
     const start = input?.selectionStart ?? message.length
     const end = input?.selectionEnd ?? message.length
     let before = message.slice(0, start)
@@ -145,9 +163,24 @@ export default function RSVPPreview({ invite }: Props) {
           ref={typewriter}
           message={message}
           disabled={disabled || !vietnameseKeyboard.ready}
+          editor={
+            <textarea
+              ref={paperInput}
+              className="typewriter-paper-input"
+              aria-label="Gửi Hoàng một lời nhắn trên giấy"
+              aria-describedby="paper-message-help"
+              lang="vi"
+              maxLength={500}
+              value={message}
+              disabled={disabled}
+              onChange={changeMessage}
+              placeholder="Bấm vào giấy để viết vài lời…"
+            />
+          }
           onFocus={focusMessage}
           onPress={pressTypewriterKey}
         />
+        {/* <p className="paper-message-help" id="paper-message-help">{message.length}/500 ký tự</p> */}
         {vietnameseKeyboard.failed && <p className="control-help">Chưa tải được bộ gõ trên máy. Bạn có thể nhập tiếng Việt trong ô lời nhắn.</p>}
         {/* <p>Một lời hẹn nhỏ, một niềm vui lớn.</p>
         {event.rsvpBeforeDate && (
@@ -225,34 +258,26 @@ export default function RSVPPreview({ invite }: Props) {
               />
             </label>
           )} */}
-          <label className="message-label" htmlFor="rsvp-message">
-            Gửi Hoàng một lời nhắn
-          </label>
-          <textarea
-            ref={messageInput}
-            id="rsvp-message"
-            name="message"
-            lang="vi"
-            rows={4}
-            maxLength={500}
-            value={message}
-            onChange={(inputEvent) => {
-              const next = inputEvent.currentTarget.value
-              let common = 0
-              while (common < message.length && common < next.length && message[common] === next[common]) common++
-              let suffix = 0
-              while (suffix < message.length - common && suffix < next.length - common && message[message.length - 1 - suffix] === next[next.length - 1 - suffix]) suffix++
-              const inserted = Array.from(next.slice(common, next.length - suffix)).at(-1)
-              typewriter.current?.strike(next.length < message.length ? 'Backspace' : inserted === '\n' ? 'Enter' : inserted ?? '')
-              setMessage(next)
-              setSaved(false)
-            }}
-            placeholder="Chỗ dành cho lời nhắn của bạn…"
-            aria-describedby="message-help"
-          />
-          <p className="control-help" id="message-help">
-            {message.length}/500 ký tự
-          </p>
+          <div className="rsvp-mobile-message">
+            <label className="message-label" htmlFor="rsvp-message">
+              Gửi Hoàng một lời nhắn
+            </label>
+            <textarea
+              ref={messageInput}
+              id="rsvp-message"
+              name="message"
+              lang="vi"
+              rows={4}
+              maxLength={500}
+              value={message}
+              onChange={changeMessage}
+              placeholder="Chỗ dành cho lời nhắn của bạn…"
+              aria-describedby="message-help"
+            />
+            <p className="control-help" id="message-help">
+              {message.length}/500 ký tự
+            </p>
+          </div>
           <button className="button button-solid" type="submit">
             {submitting
               ? 'Đang gửi…'
