@@ -26,10 +26,6 @@ export default function App() {
       <a className="skip-link" href="#main-content">
         Đến nội dung chính
       </a>
-      <div className="preview-banner">
-        <span className="preview-dot" aria-hidden="true" />
-        Bản xem trước · Nội dung mẫu, chưa phải lời mời chính thức
-      </div>
       <div className="site-shell">
         {/* <ArchiveHeader /> */}
         <main id="main-content" tabIndex={-1}>
