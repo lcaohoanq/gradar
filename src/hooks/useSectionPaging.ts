@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react'
+import useCoverOverscroll from './useCoverOverscroll'
 
 export default function useSectionPaging(pageKey: string | undefined) {
   const pageRef = useRef<HTMLDivElement>(null)
+  useCoverOverscroll(pageRef, pageKey)
 
   useEffect(() => {
     const page = pageRef.current

@@ -7,6 +7,9 @@ import CoverInvitation from './CoverInvitation'
 export default function ScrapbookCover({ invite }: { invite: Invite }) {
   return (
     <section className="cover" id="home" aria-labelledby="cover-title">
+      <div className="cover-overscroll" aria-hidden="true">
+        <span>Cuộn xuống<br />để khám phá<br />lời mời</span>
+      </div>
       <header className="cover-header">
         <TiltSlideTransitionNavbar
           animateSections
