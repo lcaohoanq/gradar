@@ -1,6 +1,11 @@
 html:has(.invite-page) {
   scroll-snap-type: y mandatory;
   scroll-padding-top: 0;
+  scrollbar-width: none;
+}
+
+html:has(.invite-page)::-webkit-scrollbar {
+  display: none;
 }
 
 html.invite-paging {
