@@ -53,7 +53,7 @@ export default function MessageTypewriter({ ref, message, disabled, onFocus, onP
 
   useImperativeHandle(ref, () => ({
     strike(key) {
-      if (disabled || !root.current) return
+      if (disabled || !root.current || !root.current.getClientRects().length) return
       lastStrike.current = performance.now()
       if (!muted) {
         sound.current ??= createTypewriterSound()
@@ -98,7 +98,7 @@ export default function MessageTypewriter({ ref, message, disabled, onFocus, onP
       }
     }
     const paper = drawing.querySelector('[data-part="typewriter-lines"]')!
-    const active = performance.now() - lastStrike.current < 1500 && lastStrike.current > 0
+    const active = drawing.getClientRects().length > 0 && performance.now() - lastStrike.current < 1500 && lastStrike.current > 0
     paper.replaceChildren(...lines.slice(-6).map((line, index, visible) => {
       const text = document.createElementNS('http://www.w3.org/2000/svg', 'text')
       text.setAttribute('x', '8')
@@ -167,7 +167,7 @@ export default function MessageTypewriter({ ref, message, disabled, onFocus, onP
         <Drawing />
       </div>
       </div>
-      <p className="message-typewriter-caption">Telex: aa → â · dd → đ · s/f/r/x/j để thêm dấu</p>
+      {/* <p className="message-typewriter-caption">Telex: aa → â · dd → đ · s/f/r/x/j để thêm dấu</p> */}
       {/* <div className="message-typewriter-tools">
         <label className="message-typewriter-zoom">
           Cỡ máy

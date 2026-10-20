@@ -870,13 +870,15 @@ html.invite-paging {
   text-align: center;
   padding: 55px 0 65px;
   border-top: 1px solid var(--color-border);
+  overflow: clip;
 }
 
-.closing .small-cross {
-  font-size: 32px;
+.closing-content {
+  display: grid;
+  min-width: 0;
 }
 
-.closing>p:not(.closing-note) {
+.closing-content>p:not(.closing-note) {
   margin: 23px 0;
   font-family: var(--font-display);
   font-size: clamp(30px, 4vw, 45px);
@@ -892,7 +894,7 @@ html.invite-paging {
   color: #5b5750;
 }
 
-.closing>p em {
+.closing-content>p em {
   color: var(--color-accent);
 }
 

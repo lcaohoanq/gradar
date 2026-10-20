@@ -137,7 +137,13 @@ test('typewriter animates physical and illustrated keys and rings at the margin'
   for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-    await machine.screenshot({ path: `/tmp/gradar-typewriter-effects-${width}.png` })
+    if (width <= 700) {
+      await expect(machine).toBeHidden()
+      await expect(editor).toBeVisible()
+    } else {
+      await expect(machine).toBeVisible()
+      await machine.screenshot({ path: `/tmp/gradar-typewriter-effects-${width}.png` })
+    }
   }
   expect(await machine.evaluate(element => getComputedStyle(element).getPropertyValue('--typewriter-glow').trim())).toBe('#ff7a1a')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)

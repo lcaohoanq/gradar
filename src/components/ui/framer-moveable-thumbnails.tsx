@@ -68,37 +68,37 @@ const items = [
   },
   {
     id: 12,
-    url: 'https://cdn.21st.dev/assets/mirror/72/726cc39ff592b894a8371166c54a3218a71f9ef320a5d29905480eb5aad919fe.jpg',
+    url: '/l-ch-lw4mZVr3YdI-unsplash.jpg',
     title: 'IKEIMON POVE',
   },
   {
     id: 13,
-    url: 'https://cdn.21st.dev/assets/mirror/04/040e315414ec53eaa9cbd34cb87286eabc9bbeaa359af5e207a4f869d3f058f7.jpg',
+    url: '/l-ch-843R6juWw14-unsplash.jpg',
     title: 'Wildflower Mountain Meadow',
   },
   {
     id: 14,
-    url: 'https://cdn.21st.dev/assets/mirror/c6/c68ec12652dd244b6f56558cafe0258ede7091e4e90f7c950310a4dd9e1d0863.jpg',
+    url: '/l-ch-aPCpBod9OLs-unsplash.jpg',
     title: 'Mountain Valley Vista',
   },
   {
     id: 15,
-    url: 'https://cdn.21st.dev/assets/mirror/1e/1ef7c67a36dda66b4ddb2a63efec1429ff24df9cd271ed636f0f20cd049d576f.jpg',
+    url: '/l-ch-S3jgTJ91pio-unsplash.jpg',
     title: 'Rugged Mountain Terrain',
   },
   {
     id: 16,
-    url: 'https://cdn.21st.dev/assets/mirror/f4/f46e259858c10ad6c5a525513af156da6333f05c7e8bf81b9b41ea13586f805e.jpg',
+    url: '/l-ch-E8p_v32iF44-unsplash.jpg',
     title: 'Mountain Wildflower Bloom',
   },
   {
     id: 17,
-    url: 'https://cdn.21st.dev/assets/mirror/3d/3dff8b99f2c2ba06e55b2b0dbbbd57adcbbfb37b392c04424068fdbc3f6f3724.jpg',
+    url: '/l-ch--mbAcMhlWgA-unsplash.jpg',
     title: 'Mountain River Rapids',
   },
   {
     id: 18,
-    url: 'https://cdn.21st.dev/assets/mirror/7c/7cb8bdab8b5e0e31d921c82286d748020ff94d8fe4f3abde673733a93d78a57a.jpg',
+    url: '/l-ch-oAXxq_U4W6w-unsplash.jpg',
     title: 'Lush Mountain Valley',
   },
 ]

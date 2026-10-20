@@ -10,7 +10,7 @@ export default function ScrapbookCover({ invite }: { invite: Invite }) {
         <TiltSlideTransitionNavbar
           animateSections
           activePage="home"
-          brandName="hoanglc"
+          brandName=""
           pageHrefs={{ home: '#home', gallery: '#gallery', info: '#event-details' }}
         />
       </header>

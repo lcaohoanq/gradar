@@ -10,6 +10,7 @@ import { invitationCopy } from '../data/copy'
 import useSectionPaging from '../hooks/useSectionPaging'
 import { getInvitation, rsvpConfigured } from '../services/rsvp'
 import LoadingFallback from '../components/LoadingFallback'
+import ClosingNote from '../components/ClosingNote'
 
 export default function InvitePage() {
   const { slug } = useParams()
@@ -56,25 +57,7 @@ function ResolvedInvite({ slug, accessToken }: { slug?: string; accessToken: str
       {/* <PersonalNote invite={invite} /> */}
       <EventDetails />
       <RSVPPreview invite={invite} />
-      <div className="closing section-space">
-        {/* <span className="small-cross" aria-hidden="true">
-          ✳
-        </span> */}
-        <p>
-          For all that was.
-          <br />
-          <em>And all that’s next.</em>
-        </p>
-        <p className="closing-note">{invitationCopy.thankYou}</p>
-        <img
-          className="closing-signature"
-          src="/signature.png"
-          alt="Chữ ký Lưu Cao Hoàng"
-          width={1536}
-          height={1024}
-          loading="lazy"
-        />
-      </div>
+      <ClosingNote />
     </div>
   )
 }
