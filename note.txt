@@ -7,10 +7,10 @@ Giờ bắt đầu: 9h
 Giờ kết thúc: 12h
 Múi giờ (ví dụ: Asia/Ho_Chi_Minh): GMT+7 
 Tên trường / đơn vị tổ chức: Đại học FPT HCM
-Tên địa điểm: Nhà văn hóa Sinh viên TP.HCM
-Địa chỉ đầy đủ: Số 1 Lưu Hữu Phước, Đông Hòa, Hồ Chí Minh, Vietnam
-Link Google Maps: https://maps.app.goo.gl/EJbPnSDckat3zgsN9
-Hướng dẫn đến nơi / gửi xe: Gửi xe dưới hầm (5k/xe)
+Tên địa điểm: FPT University HCMC
+Địa chỉ đầy đủ: Lô E2a-7, Đường D1, Khu Công nghệ cao, Phường Tăng Nhơn Phú, TP. Hồ Chí Minh
+Link Google Maps: https://maps.app.goo.gl/UUaQjGfEuRA5vrtf9
+Hướng dẫn đến nơi / gửi xe: Chưa xác nhận
 Trang phục hoặc lưu ý khác: N/A
 
 KHÁCH ĐI CÙNG VÀ HỒI ÂM

@@ -83,10 +83,10 @@ All shared fields remain in `src/data/event.ts`:
 | `date`                  | `2026-11-07`; displayed as **07/11/2026**, interpreted from the requested day/month/year format.                     |
 | `startTime` / `endTime` | `09:00` / `12:00`; displayed as **09h00–12h00**.                                                                     |
 | `timezone`              | **GMT+7**, retained exactly as the supplied fixed offset; no IANA identifier is inferred.                            |
-| `venue`                 | Nhà văn hóa Sinh viên TP.HCM                                                                                         |
-| `address`               | Số 1 Lưu Hữu Phước, Đông Hòa, Hồ Chí Minh, Vietnam                                                                   |
-| `directionsUrl`         | `https://maps.app.goo.gl/EJbPnSDckat3zgsN9`, supplied by the host and used by the active “Xem đường đi” link; not independently verified. |
-| `arrivalNotes`          | Gửi xe dưới hầm (5.000đ/xe), normalized from “5k/xe.”                                                                |
+| `venue`                 | FPT University HCMC                                                                                         |
+| `address`               | Lô E2a-7, Đường D1, Khu Công nghệ cao, Phường Tăng Nhơn Phú, TP. Hồ Chí Minh                                                                   |
+| `directionsUrl`         | `https://maps.app.goo.gl/UUaQjGfEuRA5vrtf9`, supplied by the host and used by the active “Xem đường đi” link; redirects to FPT University HCMC. |
+| `arrivalNotes`          | Unconfirmed for the new venue; previous venue parking guidance removed.                                                                |
 | `rsvpBeforeDate`        | `2026-11-07`, displayed as **Trước ngày 07/11/2026**. This is exclusive; no exact cutoff hour is invented.           |
 | `allowPlusOne`          | `true`; guests may bring additional people.                                                                          |
 | `maxGuestCount`         | `unlimited`, based on the supplied “Không giới hạn.”                                                                 |
@@ -99,7 +99,7 @@ The following remain `null`; blank or `N/A` input is treated as unresolved:
 
 | Field            | Still needed                                                                                                                       |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `practicalNotes` | Dress code/other notes, or explicit confirmation that none apply. Parking guidance is already stored separately in `arrivalNotes`. |
+| `practicalNotes` | Dress code/other notes, or explicit confirmation that none apply. Parking guidance for the new venue remains unconfirmed in `arrivalNotes`. |
 
 Google Calendar and map navigation are active from the supplied event fields. If their required fields are cleared, the corresponding control becomes unavailable and explains why. RSVP displays the unlimited accompanying-guest policy; it is enabled only when Supabase is configured and the URL has a valid per-guest key.
 
