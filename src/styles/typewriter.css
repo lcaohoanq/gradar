@@ -34,7 +34,7 @@
   scrollbar-color: var(--color-accent) transparent;
 }
 
-.message-typewriter-viewport > [role="button"] {
+.message-typewriter-viewport > [data-typewriter-surface] {
   width: max(100%, calc(var(--typewriter-base-width) * var(--typewriter-zoom)));
 }
 
@@ -74,7 +74,7 @@
   background: radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--typewriter-glow) 10%, transparent), transparent 68%);
 }
 
-.message-typewriter [role="button"]:focus-visible {
+.message-typewriter [data-typewriter-surface]:focus-visible {
   outline: 1px dashed var(--color-accent);
   outline-offset: 4px;
   border-radius: 12px;
@@ -261,7 +261,7 @@
     overscroll-behavior: contain;
   }
 
-  .message-typewriter-viewport > [role="button"] {
+  .message-typewriter-viewport > [data-typewriter-surface] {
     width: calc(100% * var(--typewriter-zoom));
     height: calc(100% * var(--typewriter-zoom));
   }
@@ -318,5 +318,74 @@
 
   .message-typewriter .press.down {
     transform: none;
+  }
+}
+
+
+.typewriter-paper-editor,
+.paper-message-help {
+  display: none;
+}
+
+/* Desktop input lives in the SVG paper plane; touch devices keep the form field. */
+@media (min-width: 1001px) and (hover: hover) and (pointer: fine) {
+  .rsvp-mobile-message {
+    display: none;
+  }
+
+  .typewriter-paper-editor,
+  .paper-message-help {
+    display: block;
+  }
+
+  .message-typewriter [data-part="typewriter-lines"] {
+    visibility: hidden;
+  }
+
+  .message-typewriter [data-part="typewriter-carriage"] {
+    transform: none !important;
+  }
+
+  .message-typewriter [data-part="typewriter-editor-slot"] {
+    width: 100%;
+    height: 100%;
+  }
+
+  .message-typewriter .typewriter-paper-input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    outline: none;
+    background: transparent;
+    color: var(--color-ink);
+    caret-color: var(--color-accent);
+    font-family: var(--font-meta);
+    font-size: 6px;
+    line-height: 7.5px;
+    resize: none;
+    scrollbar-width: thin;
+  }
+
+  .message-typewriter .typewriter-paper-input::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+
+  .message-typewriter .typewriter-paper-input:focus-visible {
+    outline: 0.5px dashed var(--color-accent);
+    outline-offset: 1px;
+  }
+
+  .paper-message-help {
+    margin: 8px 0 0;
+    color: var(--color-muted);
+    font-size: 11px;
+    text-align: center;
   }
 }

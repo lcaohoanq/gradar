@@ -46,26 +46,26 @@ test('create a guest, recover and copy their link, open and submit RSVP', async 
   await expect(page.getByText(guest.invitation_message)).toBeVisible()
   await page.getByRole('radio', { name: 'Mình sẽ đến' }).check()
   const message = 'Chúc mừng Hoàng!\n<script> & một lời hẹn ❤️'
-  await page.getByLabel('Gửi Hoàng một lời nhắn').fill(message)
+  await page.getByLabel('Gửi Hoàng một lời nhắn trên giấy', { exact: true }).fill(message)
   const paper = page.locator('[data-part="typewriter-lines"]')
   await expect(paper).toContainText('Chúc mừng Hoàng!')
   await expect(paper).toContainText('<script> & một lời hẹn ❤️')
   await expect(paper.locator('script')).toHaveCount(0)
   await expect(page.locator('.rsvp-intro .message-typewriter')).toBeVisible()
-  const editor = page.getByLabel('Gửi Hoàng một lời nhắn')
+  const editor = page.getByLabel('Gửi Hoàng một lời nhắn trên giấy', { exact: true })
   await editor.evaluate((element: HTMLTextAreaElement) => element.setSelectionRange(element.value.length, element.value.length))
   // Clicking an illustrated key edits the same field that the RSVP saves.
   await page.locator('[data-key="q"]').click()
   await expect(editor).toHaveValue(message + 'q')
   await page.locator('[data-key="Backspace"]').click()
   await expect(editor).toHaveValue(message)
-  await page.getByRole('button', { name: 'Máy đánh chữ:' }).click({ position: { x: 10, y: 10 } })
+  await page.getByRole('group', { name: 'Máy đánh chữ:' }).click({ position: { x: 10, y: 10 } })
   await expect(editor).toBeFocused()
   await page.getByRole('button', { name: 'Gửi lời xác nhận' }).click()
   await expect(page.locator('#rsvp-result')).toContainText('Hoàng đã nhận')
   await page.reload()
   await expect(page.getByRole('radio', { name: 'Mình sẽ đến' })).toBeChecked()
-  await expect(page.getByLabel('Gửi Hoàng một lời nhắn')).toHaveValue(message)
+  await expect(page.getByLabel('Gửi Hoàng một lời nhắn trên giấy', { exact: true })).toHaveValue(message)
   await expect(paper).toContainText('Chúc mừng Hoàng!')
 })
 
@@ -107,7 +107,7 @@ test('typewriter animates physical and illustrated keys and rings at the margin'
     ? [guest] : [{ status: null, party_size: 1, message: '', updated_at: null }] }))
   await page.goto('/invite/nguyen-an?key=test-typewriter')
   const machine = page.locator('.message-typewriter')
-  const editor = page.getByLabel('Gửi Hoàng một lời nhắn')
+  const editor = page.getByLabel('Gửi Hoàng một lời nhắn trên giấy', { exact: true })
   await expect(editor).toBeEnabled()
   await machine.evaluate(element => {
     new MutationObserver(records => {
@@ -139,7 +139,7 @@ test('typewriter animates physical and illustrated keys and rings at the margin'
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     if (width <= 700) {
       await expect(machine).toBeHidden()
-      await expect(editor).toBeVisible()
+      await expect(page.locator('#rsvp-message')).toBeVisible()
     } else {
       await expect(machine).toBeVisible()
       await machine.screenshot({ path: `/tmp/gradar-typewriter-effects-${width}.png` })
@@ -174,9 +174,9 @@ test('Vietnamese IME composition from the machine preserves accents and the save
   })
   await page.goto('/invite/nguyen-an?key=test-vietnamese')
   await page.getByRole('radio', { name: 'Mình sẽ đến' }).check()
-  const machine = page.getByRole('button', { name: 'Máy đánh chữ:' })
+  const machine = page.getByRole('group', { name: 'Máy đánh chữ:' })
   await machine.click({ position: { x: 10, y: 10 } })
-  const editor = page.getByLabel('Gửi Hoàng một lời nhắn')
+  const editor = page.getByLabel('Gửi Hoàng một lời nhắn trên giấy', { exact: true })
   await expect(editor).toBeFocused()
   const client = await page.context().newCDPSession(page)
   for (const syllable of ['Chu', 'Chú', 'Chúc']) {
@@ -210,9 +210,9 @@ test('clicking the illustrated keys composes Vietnamese Telex and saves the actu
     return route.fulfill({ json: [{ status: savedMessage ? 'attending' : null, party_size: 1, message: savedMessage, updated_at: null }] })
   })
   await page.goto('/invite/nguyen-an?key=test-virtual-telex')
-  const machine = page.getByRole('button', { name: 'Máy đánh chữ:' })
+  const machine = page.getByRole('group', { name: 'Máy đánh chữ:' })
   await expect(machine).toHaveAttribute('aria-disabled', 'false')
-  const editor = page.getByLabel('Gửi Hoàng một lời nhắn')
+  const editor = page.getByLabel('Gửi Hoàng một lời nhắn trên giấy', { exact: true })
   async function clickKeys(raw: string) {
     for (const key of raw) await page.locator(`[data-key="${key}"]`).click()
   }

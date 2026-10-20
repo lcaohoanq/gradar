@@ -1,17 +1,23 @@
 import { memo, useEffect, useImperativeHandle, useRef, useState } from 'react'
-import type { CSSProperties, Ref } from 'react'
+import { createPortal } from 'react-dom'
+import type { CSSProperties, ReactNode, Ref } from 'react'
 import illustration from '../assets/typewriter.svg?raw'
 import { createTypewriterSound } from '../lib/typewriter-sound'
 import '../styles/typewriter.css'
 
-// The original iso-glow drawing is local; user content only enters via textContent.
-const Drawing = memo(function Drawing() {
-  return <div className="message-typewriter-drawing" dangerouslySetInnerHTML={{ __html: illustration }} />
+// Only the local illustration enters innerHTML. The editor is mounted by React.
+const drawingMarkup = illustration.replace('aria-hidden="true"', '').replace(
+  '<g data-part="typewriter-feed"><g data-part="typewriter-lines"></g></g>',
+  '<g data-part="typewriter-feed"><g data-part="typewriter-lines"></g></g><foreignObject class="typewriter-paper-editor" x="8" y="8" width="114" height="84"><div xmlns="http://www.w3.org/1999/xhtml" data-part="typewriter-editor-slot"></div></foreignObject>',
+)
+const Drawing = memo(function Drawing({ onMount }: { onMount: Ref<HTMLDivElement> }) {
+  return <div ref={onMount} className="message-typewriter-drawing" dangerouslySetInnerHTML={{ __html: drawingMarkup }} />
 })
 
 type Props = {
   ref?: Ref<TypewriterHandle>
   message: string
+  editor?: ReactNode
   disabled: boolean
   onFocus: () => void
   onPress: (key: string) => void
@@ -19,7 +25,9 @@ type Props = {
 
 export type TypewriterHandle = { strike: (key: string) => void }
 
-export default function MessageTypewriter({ ref, message, disabled, onFocus, onPress }: Props) {
+export default function MessageTypewriter({ ref, message, editor, disabled, onFocus, onPress }: Props) {
+  const [drawingRoot, setDrawingRoot] = useState<HTMLDivElement | null>(null)
+  const editorTarget = drawingRoot?.querySelector('[data-part="typewriter-editor-slot"]')
   const root = useRef<HTMLDivElement>(null)
   const viewport = useRef<HTMLDivElement>(null)
   const sound = useRef<ReturnType<typeof createTypewriterSound> | null>(null)
@@ -135,7 +143,8 @@ export default function MessageTypewriter({ ref, message, disabled, onFocus, onP
     <div className="message-typewriter" ref={root} data-disabled={disabled} style={{ '--typewriter-zoom': zoom } as CSSProperties}>
       <div className="message-typewriter-viewport" ref={viewport}>
       <div
-        role="button"
+        role="group"
+        data-typewriter-surface
         tabIndex={disabled ? -1 : 0}
         aria-label="Máy đánh chữ: nhấn để viết lời nhắn"
         aria-disabled={disabled}
@@ -148,7 +157,7 @@ export default function MessageTypewriter({ ref, message, disabled, onFocus, onP
             onFocus()
           }
         }}
-        onMouseDown={(event) => event.preventDefault()}
+        onMouseDown={(event) => { if (!(event.target as Element).closest('textarea')) event.preventDefault() }}
         onClick={(event) => {
           if (disabled) return
           const target = event.target as Element
@@ -164,9 +173,10 @@ export default function MessageTypewriter({ ref, message, disabled, onFocus, onP
           else onFocus()
         }}
       >
-        <Drawing />
+        <Drawing onMount={setDrawingRoot} />
       </div>
       </div>
+      {editorTarget && editor && createPortal(editor, editorTarget)}
       {/* <p className="message-typewriter-caption">Telex: aa → â · dd → đ · s/f/r/x/j để thêm dấu</p> */}
       {/* <div className="message-typewriter-tools">
         <label className="message-typewriter-zoom">
