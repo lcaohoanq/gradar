@@ -2,7 +2,7 @@ import FramerMoveableThumbnails from '@/components/ui/framer-moveable-thumbnails
 
 export default function MemoryGallery() {
   return (
-    <section className="gallery section-space" aria-labelledby="gallery-title">
+    <section id="gallery" className="gallery section-space" aria-labelledby="gallery-title">
       <div className="section-heading">
         <div>
           <p className="eyebrow">01 / Những điều giữ lại</p>

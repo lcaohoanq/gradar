@@ -22,6 +22,10 @@ export default function useSectionPaging(pageKey: string | undefined) {
     }
 
     function onWheel(event: WheelEvent) {
+      if (root.classList.contains('tst-section-transition') && !event.ctrlKey) {
+        event.preventDefault()
+        return
+      }
       if (event.ctrlKey || reducedMotion.matches || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
       if (event.target instanceof Element) {
         if (event.target.closest('input, textarea, select, [contenteditable="true"]')) return

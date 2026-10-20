@@ -111,18 +111,38 @@ const GAP = 2
 function FramerMoveableThumbnails() {
   const [index, setIndex] = useState(0)
   const [isDragging, setIsDragging] = useState(false)
+  const [isViewing, setIsViewing] = useState(false)
+  const dialogRef = useRef<HTMLDialogElement | null>(null)
+  const draggedRef = useRef(false)
   const containerRef = useRef<HTMLDivElement | null>(null)
   const x = useMotionValue(0)
 
   useEffect(() => {
-    if (!isDragging && containerRef.current) {
-      const containerWidth = containerRef.current.offsetWidth || 1
-      animate(x, -index * containerWidth, {
+    if (!isViewing) return
+    const dialog = dialogRef.current
+    const previousOverflow = document.body.style.overflow
+    dialog?.showModal()
+    document.body.style.overflow = 'hidden'
+    return () => {
+      dialog?.close()
+      document.body.style.overflow = previousOverflow
+    }
+  }, [isViewing])
+
+  useEffect(() => {
+    const container = containerRef.current
+    if (isDragging || !container) return
+    const updatePosition = () => {
+      animate(x, -index * (container.offsetWidth || 1), {
         type: 'spring',
         stiffness: 300,
         damping: 30,
       })
     }
+    updatePosition()
+    const observer = new ResizeObserver(updatePosition)
+    observer.observe(container)
+    return () => observer.disconnect()
   }, [index, x, isDragging])
 
   return (
@@ -136,7 +156,11 @@ function FramerMoveableThumbnails() {
             dragConstraints={{ left: 0, right: 0 }}
             dragElastic={0.2}
             dragMomentum={false}
-            onDragStart={() => setIsDragging(true)}
+            onPointerDownCapture={() => { draggedRef.current = false }}
+            onDragStart={() => {
+              draggedRef.current = true
+              setIsDragging(true)
+            }}
             onDragEnd={(_, info) => {
               setIsDragging(false)
               const containerWidth = containerRef.current?.offsetWidth || 1
@@ -155,7 +179,17 @@ function FramerMoveableThumbnails() {
             style={{ x }}
           >
             {items.map((item) => (
-              <div key={item.id} data-gallery-slide className="h-[400px] w-full shrink-0">
+              <button
+                key={item.id}
+                type="button"
+                data-gallery-slide
+                className="h-[400px] w-full shrink-0"
+                aria-label={`Xem toàn bộ ảnh: ${item.title}`}
+                tabIndex={items[index].id === item.id ? 0 : -1}
+                onClick={() => {
+                  if (!draggedRef.current) setIsViewing(true)
+                }}
+              >
                 <img
                   src={item.url}
                   alt={item.title}
@@ -164,7 +198,7 @@ function FramerMoveableThumbnails() {
                   loading={item.id === 1 ? 'eager' : 'lazy'}
                   style={{ height: '100%' }}
                 />
-              </div>
+              </button>
             ))}
           </motion.div>
 
@@ -205,6 +239,41 @@ function FramerMoveableThumbnails() {
 
         <Thumbnails index={index} setIndex={setIndex} />
       </div>
+      <dialog
+        ref={dialogRef}
+        className="gallery-viewer"
+        aria-label="Xem toàn bộ ảnh"
+        onClose={() => setIsViewing(false)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) setIsViewing(false)
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowLeft') {
+            event.preventDefault()
+            setIndex((current) => Math.max(0, current - 1))
+          }
+          if (event.key === 'ArrowRight') {
+            event.preventDefault()
+            setIndex((current) => Math.min(items.length - 1, current + 1))
+          }
+        }}
+      >
+        {isViewing && (
+          <>
+            <button type="button" className="gallery-viewer-close" aria-label="Đóng ảnh" onClick={() => setIsViewing(false)}>
+              ×
+            </button>
+            <button type="button" className="gallery-viewer-prev" aria-label="Ảnh trước" disabled={index === 0} onClick={() => setIndex((current) => Math.max(0, current - 1))}>
+              ‹
+            </button>
+            <img src={items[index].url} alt={items[index].title} />
+            <button type="button" className="gallery-viewer-next" aria-label="Ảnh tiếp theo" disabled={index === items.length - 1} onClick={() => setIndex((current) => Math.min(items.length - 1, current + 1))}>
+              ›
+            </button>
+            <p className="gallery-viewer-count">{index + 1} / {items.length}</p>
+          </>
+        )}
+      </dialog>
     </div>
   )
 }

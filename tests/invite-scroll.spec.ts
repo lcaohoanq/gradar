@@ -53,3 +53,43 @@ test('reduced motion uses native scrolling', async ({ page }) => {
   await expect(page.locator('html')).not.toHaveClass(/invite-paging/)
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType)).toBe('none')
 })
+
+for (const width of [320, 1440]) {
+  test(`cover navigation opens the matching section at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/invite/demo')
+    const navigation = page.getByRole('navigation', { name: 'Main navigation' })
+    await expect(navigation).toBeVisible()
+    for (const [label, target] of [['Gallery', '#gallery'], ['Info', '#event-details'], ['Home', '#home']]) {
+      await navigation.getByRole('link', { name: label, exact: true }).click()
+      await expect.poll(() => page.locator(target).evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2)
+      await expect(page).toHaveURL(new RegExp(`${target}$`))
+      await expect(page.locator('html')).not.toHaveClass(/tst-section-transition/)
+      await expect(navigation).toBeInViewport()
+      await expect(navigation.getByRole('link', { name: label, exact: true })).toHaveAttribute('aria-current', 'page')
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  })
+}
+
+test('header navigation runs the tilt and slide animations and keeps the destination stable', async ({ page }) => {
+  await page.goto('/invite/demo')
+  await page.getByRole('link', { name: 'Gallery', exact: true }).click()
+  await expect(page.locator('html')).toHaveClass(/tst-section-transition/)
+  await expect.poll(() => page.evaluate(() => document.getAnimations().filter(animation => animation instanceof CSSAnimation).map(animation => (animation as CSSAnimation).animationName))).toEqual(expect.arrayContaining(['page-out', 'page-in']))
+  await page.mouse.wheel(0, 100)
+  await expect(page.locator('html')).not.toHaveClass(/tst-section-transition/)
+  await expect.poll(() => page.locator('#gallery').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2)
+})
+
+for (const fallback of ['reduced motion', 'unsupported browser']) {
+  test(`header links still work with ${fallback}`, async ({ page }) => {
+    if (fallback === 'reduced motion') await page.emulateMedia({ reducedMotion: 'reduce' })
+    else await page.addInitScript(() => { Reflect.deleteProperty(Document.prototype, 'startViewTransition') })
+    await page.goto('/invite/demo')
+    await page.getByRole('link', { name: 'Info', exact: true }).click()
+    await expect.poll(() => page.locator('#event-details').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2)
+    await expect(page.locator('html')).not.toHaveClass(/tst-section-transition/)
+    await expect(page).toHaveURL(/#event-details$/)
+  })
+}

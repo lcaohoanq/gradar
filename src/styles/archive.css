@@ -108,6 +108,93 @@ html.invite-paging {
   object-fit: cover;
 }
 
+[data-gallery-slide] {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+[data-moveable-gallery] button:not(:disabled) {
+  cursor: pointer;
+}
+
+.gallery-viewer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 64px 60px;
+  border: 0;
+  background: transparent;
+  color: white;
+}
+
+.gallery-viewer[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gallery-viewer::backdrop {
+  background: rgb(15 15 15 / 75%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.gallery-viewer img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+.gallery-viewer button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 50%;
+  background: rgb(0 0 0 / 35%);
+  color: white;
+  font-size: 32px;
+  line-height: 1;
+}
+
+.gallery-viewer button:not(:disabled):hover {
+  background: rgb(255 255 255 / 20%);
+}
+
+.gallery-viewer button:disabled {
+  opacity: 0.3;
+}
+
+.gallery-viewer-close { top: 16px; right: 16px; }
+.gallery-viewer-prev { top: calc(50% - 22px); left: 8px; }
+.gallery-viewer-next { top: calc(50% - 22px); right: 8px; }
+.gallery-viewer-count {
+  position: absolute;
+  bottom: 16px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font-size: 13px;
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  .gallery-viewer { padding: 64px 12px; }
+}
+
 @media (max-height: 750px) {
   .invite-page .cover h1 {
     font-size: clamp(42px, 9svh, 70px);
@@ -762,6 +849,10 @@ html.invite-paging {
   margin-top: 20px;
 }
 
+.rsvp-form .button:not(:disabled) {
+  cursor: pointer;
+}
+
 .rsvp-result {
   min-height: 25px;
   margin-top: 12px;
@@ -1360,3 +1451,66 @@ html.invite-paging {
 .invitation-links { list-style: none; padding: 0; }
 .invitation-links li { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; margin-block: 1.5rem; }
 .invitation-links label { flex: 1 1 260px; }
+
+/* Keep navigation available across the invitation sections. */
+.invite-page > .cover {
+  position: relative;
+}
+
+.cover-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 5;
+}
+
+.cover-header .tst-navbar {
+  --fg: var(--color-ink);
+  position: relative;
+  padding: 12px clamp(20px, 4vw, 64px);
+  align-items: center;
+  background: transparent;
+}
+
+.cover-header .navbar-logo {
+  --fg: #fff;
+  text-shadow: 0 1px 5px rgb(0 0 0 / 50%);
+}
+
+.cover-header .tst-navbar .navbar-item {
+  padding: 6px 0;
+}
+
+.cover-header .tst-navbar .navbar-items {
+  gap: clamp(24px, 4vw, 48px);
+}
+
+@media (max-width: 700px) {
+  .cover-header .tst-navbar {
+    --fg: #fff;
+    padding-block: 4px;
+    text-shadow: 0 1px 5px rgb(0 0 0 / 65%);
+    background: linear-gradient(rgb(0 0 0 / 35%), transparent);
+  }
+}
+
+.cover-header .tst-navbar:not([data-active-page="home"]) {
+  --fg: var(--color-ink);
+  background: transparent;
+  text-shadow: none;
+}
+
+.cover-header .tst-navbar:not([data-active-page="home"]) .navbar-logo {
+  --fg: var(--color-ink);
+  text-shadow: none;
+}
+
+/* Leave room for the floating menu above section headings. */
+.invite-page > :not(.cover) {
+  padding-top: max(80px, 4svh);
+}
+
+@media (max-width: 700px) {
+  .invite-page > :not(.cover) {
+    padding-top: 64px;
+  }
+}

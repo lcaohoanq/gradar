@@ -1,10 +1,19 @@
 import type { Invite } from '../data/invites'
 import { photos } from '../data/photos'
 import SamplePhoto from './SamplePhoto'
+import { TiltSlideTransitionNavbar } from './sora-ui/tilt-slide-transition'
 
 export default function ScrapbookCover({ invite }: { invite: Invite }) {
   return (
-    <section className="cover" aria-labelledby="cover-title">
+    <section className="cover" id="home" aria-labelledby="cover-title">
+      <header className="cover-header">
+        <TiltSlideTransitionNavbar
+          animateSections
+          activePage="home"
+          brandName="hoanglc"
+          pageHrefs={{ home: '#home', gallery: '#gallery', info: '#event-details' }}
+        />
+      </header>
       <div className="cover-image">
         <SamplePhoto photo={photos[0]} number="01" priority />
       </div>
@@ -24,9 +33,9 @@ export default function ScrapbookCover({ invite }: { invite: Invite }) {
         </h1>
         <div className="invitation-copy">
           <p className="sample-label">
-            {invite.sample
+            {/* {invite.sample
               ? `Lời mời thử nghiệm · ${invite.relationshipLabel}`
-              : 'Lời mời dành riêng cho bạn'}
+              : 'Lời mời dành riêng cho bạn'} */}
           </p>
           <h2>{invite.greeting}</h2>
           <p>{invite.message}</p>
