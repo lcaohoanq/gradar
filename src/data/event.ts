@@ -35,7 +35,7 @@ export const event: EventConfig = {
   venue: 'FPT University HCMC',
   address: 'Lô E2a-7, Đường D1, Khu Công nghệ cao, Phường Tăng Nhơn Phú, TP. Hồ Chí Minh',
   directionsUrl: 'https://maps.app.goo.gl/UUaQjGfEuRA5vrtf9',
-  arrivalNotes: null,
+  arrivalNotes: "",
   practicalNotes: null,
   rsvpBeforeDate: '2026-11-07',
   allowPlusOne: true,

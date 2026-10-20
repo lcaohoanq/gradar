@@ -50,7 +50,7 @@ export default function EventDetails() {
       aria-labelledby="event-title"
     >
       <div className="event-intro">
-        <p className="eyebrow">03 / Ngày gặp nhau</p>
+        {/* <p className="eyebrow">03 / Ngày gặp nhau</p> */}
         <h2 id="event-title">
           Save a little
           <br />

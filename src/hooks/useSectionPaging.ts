@@ -1,9 +1,7 @@
 import { useEffect, useRef } from 'react'
-import useCoverOverscroll from './useCoverOverscroll'
 
 export default function useSectionPaging(pageKey: string | undefined) {
   const pageRef = useRef<HTMLDivElement>(null)
-  useCoverOverscroll(pageRef, pageKey)
 
   useEffect(() => {
     const page = pageRef.current
@@ -58,7 +56,12 @@ export default function useSectionPaging(pageKey: string | undefined) {
 
       const sections = Array.from(page!.children)
       const start = window.scrollY
-      const tops = sections.map(section => section.getBoundingClientRect().top + start)
+      const tops = sections.flatMap(section => {
+        const top = section.getBoundingClientRect().top + start
+        return section.classList.contains('cover-intro')
+          ? [top, top + section.getBoundingClientRect().height / 2]
+          : [top]
+      })
       let index = 0
       for (let i = 0; i < tops.length; i++) {
         if (tops[i] <= start + 2) index = i

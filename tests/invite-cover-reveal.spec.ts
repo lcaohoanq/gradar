@@ -12,6 +12,7 @@ for (const width of [320, 1440]) {
     await expect(message.first()).toHaveCSS('opacity', '0')
     await expect(link).toHaveCSS('opacity', '0')
     await expect(link).toHaveAttribute('tabindex', '-1')
+    await page.locator('.cover').evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
     const initialSize = await copy.boundingBox()
     await expect(greeting.first()).toHaveCSS('opacity', '1')
     await expect(message.last()).toHaveCSS('opacity', '0')
@@ -33,6 +34,7 @@ for (const width of [320, 1440]) {
 test('cover shows complete text and event link immediately with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/invite/khiem')
+  await page.locator('.cover').evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
   await expect(page.getByRole('heading', { name: 'Hello Khiêm,' })).toBeVisible()
   await expect(page.locator('.cover-revealing-text')).toHaveCount(0)
   const link = page.getByRole('link', { name: 'Xem thông tin buổi lễ' })

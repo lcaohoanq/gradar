@@ -12,7 +12,7 @@ function RevealingText({ text, delay, visible, reducedMotion }: {
   visible: boolean
   reducedMotion: boolean
 }) {
-  if (reducedMotion) return text
+  if (reducedMotion) return <span style={{ visibility: visible ? 'visible' : 'hidden' }}>{text}</span>
   return <>
     <span className="visually-hidden">{text}</span>
     <span aria-hidden="true" className="cover-revealing-text">
@@ -28,14 +28,14 @@ function RevealingText({ text, delay, visible, reducedMotion }: {
   </>
 }
 
-export default function CoverInvitation({ invite }: { invite: Invite }) {
+export default function CoverInvitation({ invite, active }: { invite: Invite; active: boolean }) {
   const copyRef = useRef<HTMLDivElement>(null)
   const inView = useInView(copyRef, { amount: 0.5, once: true })
   const reducedMotion = Boolean(useReducedMotion())
   const [linkReady, setLinkReady] = useState(false)
   const messageDelay = 0.2 + characters(invite.greeting).length * characterInterval + characterDuration
   const linkDelay = messageDelay + characters(invite.message).length * characterInterval + characterDuration
-  const visible = inView || reducedMotion
+  const visible = active && (inView || reducedMotion)
   const textProps = { visible, reducedMotion }
 
   return (
@@ -45,13 +45,13 @@ export default function CoverInvitation({ invite }: { invite: Invite }) {
       <motion.a
         href="#event-details"
         className="text-link cover-link"
-        initial={reducedMotion ? false : { opacity: 0, y: 24 }}
+        initial={{ opacity: 0, y: reducedMotion ? 0 : 24 }}
         animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
         transition={reducedMotion ? { duration: 0 } : { duration: 0.9, delay: visible ? linkDelay : 0, ease: [0.22, 1, 0.36, 1] }}
         onAnimationComplete={() => { if (visible) setLinkReady(true) }}
-        tabIndex={linkReady || reducedMotion ? undefined : -1}
-        aria-hidden={!(linkReady || reducedMotion)}
-        style={{ pointerEvents: linkReady || reducedMotion ? 'auto' : 'none' }}
+        tabIndex={linkReady || (reducedMotion && active) ? undefined : -1}
+        aria-hidden={!(linkReady || (reducedMotion && active))}
+        style={{ pointerEvents: linkReady || (reducedMotion && active) ? 'auto' : 'none' }}
       >
         Xem thông tin buổi lễ <span aria-hidden="true">↓</span>
       </motion.a>
