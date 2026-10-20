@@ -23,6 +23,10 @@
   min-width: 0;
 }
 
+.rsvp-form > h2 {
+  margin-bottom: 24px;
+}
+
 .message-typewriter-viewport {
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -230,7 +234,7 @@
 
   .invite-page .rsvp-intro {
     display: grid;
-    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
     min-height: 0;
   }
 
@@ -271,6 +275,19 @@
 }
 
 @media (min-width: 1001px) and (min-height: 650px) and (max-height: 800px) {
+  .invite-page .rsvp-form > h2 {
+    margin-bottom: 16px;
+    font-size: 36px;
+  }
+
+  .invite-page .rsvp-form > h2 br {
+    display: none;
+  }
+
+  .invite-page .rsvp-form > h2 em::before {
+    content: ' ';
+  }
+
   .invite-page .rsvp-option {
     min-height: 50px;
     padding-block: 8px;

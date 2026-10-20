@@ -141,11 +141,6 @@ export default function RSVPPreview({ invite }: Props) {
     >
       <div className="rsvp-intro">
         <p className="eyebrow">04 / Một lời hồi âm</p>
-        <h2 id="rsvp-title">
-          Will you
-          <br />
-          <em>be there?</em>
-        </h2>
         <MessageTypewriter
           ref={typewriter}
           message={message}
@@ -177,6 +172,11 @@ export default function RSVPPreview({ invite }: Props) {
         aria-describedby="rsvp-help rsvp-result"
         onSubmit={handleSubmit}
       >
+        <h2 id="rsvp-title">
+          Will you
+          <br />
+          <em>be there?</em>
+        </h2>
         <p className="control-help" id="rsvp-help">{help}</p>
         <fieldset disabled={disabled}>
           <legend>Điền một chút thông tin để mình biết nha</legend>
