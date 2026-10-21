@@ -31,14 +31,16 @@ const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY
 
 export const rsvpConfigured = Boolean(supabaseUrl && supabaseKey)
 
-async function callRsvpRpc<T>(
+export async function callRsvpRpc<T>(
   functionName:
     | 'get_guest_rsvp'
     | 'submit_guest_rsvp'
     | 'get_rsvp_dashboard'
     | 'create_invitation'
     | 'get_invitation'
-    | 'get_invitation_links',
+    | 'get_invitation_links'
+    | 'get_gallery_captions'
+    | 'set_gallery_caption',
   body: Record<string, string | number>,
 ): Promise<T> {
   if (!supabaseUrl || !supabaseKey) {

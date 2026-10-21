@@ -12,6 +12,7 @@ import {
 
 export interface InfiniteScrollingImagesItem {
   alt?: string;
+  caption?: string;
   src: string;
 }
 

@@ -18,6 +18,7 @@ test('create a guest, recover and copy their link, open and submit RSVP', async 
       created = { guest_slug: body.p_slug, access_token: body.p_guest_token }
       return route.fulfill({ json: [created] })
     }
+    if (method === 'get_gallery_captions') return route.fulfill({ json: [] })
     if (method === 'get_invitation_links') return route.fulfill({ json: created ? [created] : [] })
     if (method === 'get_rsvp_dashboard') return route.fulfill({ json: created ? [{ ...guest, ...response, responded_at: null }] : [] })
     expect(body.p_slug).toBe(guest.guest_slug)
@@ -43,7 +44,7 @@ test('create a guest, recover and copy their link, open and submit RSVP', async 
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(url)
   await page.goto(url)
   await expect(page.getByRole('heading', { name: guest.greeting })).toBeVisible()
-  await expect(page.getByText(guest.invitation_message)).toBeVisible()
+  await expect(page.locator('.cover-revealing-text').filter({ hasText: guest.invitation_message })).toBeVisible()
   await page.getByRole('radio', { name: 'Mình sẽ đến' }).check()
   const message = 'Chúc mừng Hoàng!\n<script> & một lời hẹn ❤️'
   await page.getByLabel('Gửi Hoàng một lời nhắn trên giấy', { exact: true }).fill(message)

@@ -68,6 +68,18 @@ Each page load shuffles the collection once, then the carousel and full-screen v
 
 During `npm run dev`, adding or removing images reloads the page automatically. For hosting, run `npm run build` and redeploy after changing the folder; the photo list is generated at build time.
 
+### Captions and photo administration
+
+Apply [`supabase/migrations/202610210001_gallery_captions.sql`](supabase/migrations/202610210001_gallery_captions.sql) in Supabase SQL Editor after the existing RSVP/dashboard migrations. This repository change does not apply the migration to the live project.
+
+Open the private RSVP dashboard and choose **Quản trị ảnh** to open `/admin/photos` using the same private admin key. Each existing gallery image has a preview and a caption field (up to 500 characters). Choose **Lưu caption** for each edited image; saving an empty caption removes it. Failed saves retain the draft for retry. Captions are public invitation content and appear under the active gallery photo and in the full-screen viewer after loading or refreshing the invitation. Caption edits require no rebuild.
+
+Captions are stored in Supabase against each image's URL-encoded relative path, including subfolders. Shuffling does not change the association. Renaming or moving an image changes its caption identity; add the caption again under its new path. Adding/removing image files still requires the folder workflow and a rebuild for hosting. Uploading, deleting, or reordering files through the dashboard is outside this editor's scope.
+
+The caption table has RLS and no browser table grants. Public reads use `get_gallery_captions`; writes use `set_gallery_caption`, which validates an active admin token on every request. Guests cannot write captions. If caption loading fails, the public gallery continues to display photos without captions; the editor reports loading errors and offers a retry.
+
+Validation: `npm run build`, `npm run lint`, `npx playwright test tests/gallery-captions.spec.ts`, and [`tests/gallery-caption-permissions.sql`](tests/gallery-caption-permissions.sql) in a disposable PostgreSQL database after the RSVP/dashboard and caption migrations. Browser persistence is mocked; SQL tests cover the actual database authorization, validation, updates, and removal.
+
 ## Editing locations
 
 | Location                                          | Purpose                                                                                    |
