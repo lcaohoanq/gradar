@@ -64,7 +64,10 @@ export default function GalleryViewer({ items, index, onIndexChange, onClose }: 
       }}
     >
       <button type="button" className="gallery-viewer-close" aria-label="Đóng ảnh" onClick={onClose}>×</button>
-      <img src={items[imageIndex].src} alt={items[imageIndex].alt ?? ''} style={{ touchAction: 'pinch-zoom' }} />
+      <figure className="gallery-viewer-figure">
+        <img src={items[imageIndex].src} alt={items[imageIndex].alt ?? ''} style={{ touchAction: 'pinch-zoom' }} />
+        {items[imageIndex].caption && <figcaption>{items[imageIndex].caption}</figcaption>}
+      </figure>
       <p className="gallery-viewer-count">{imageIndex + 1} / {items.length}</p>
       <p className="gallery-viewer-rotate-hint">Xoay ngang để xem rõ hơn</p>
     </dialog>

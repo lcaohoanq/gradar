@@ -5,6 +5,7 @@ import LoadingFallback from './components/LoadingFallback'
 const HomePage = lazy(() => import('./pages/HomePage'))
 const InvitePage = lazy(() => import('./pages/InvitePage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
+const PhotoDashboardPage = lazy(() => import('./pages/PhotoDashboardPage'))
 const RsvpDashboardPage = lazy(() => import('./pages/RsvpDashboardPage'))
 
 function RouteEffects() {
@@ -34,6 +35,7 @@ export default function App() {
               <Route path="/" element={<HomePage />} />
               <Route path="/invite/:slug" element={<InvitePage />} />
               <Route path="/invite" element={<NotFoundPage invitation />} />
+              <Route path="/admin/photos" element={<PhotoDashboardPage />} />
               <Route path="/admin/rsvp" element={<RsvpDashboardPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>

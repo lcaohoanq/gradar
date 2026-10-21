@@ -9,6 +9,8 @@ for (let i = shuffledFiles.length - 1; i > 0; i--) {
 
 export const galleryImages = shuffledFiles.map((file, index) => ({
   id: index + 1,
-  url: `${import.meta.env.BASE_URL}gallery/${file}`,
+  file,
+  // Vite preview preserves encoded commas when resolving static file paths.
+  url: `${import.meta.env.BASE_URL}gallery/${file.replace(/%2C/gi, ',')}`,
   title: `Ảnh kỷ niệm ${index + 1}`,
 }))

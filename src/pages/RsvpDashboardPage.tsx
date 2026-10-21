@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import InvitationManager from '../components/InvitationManager'
 import {
   getRsvpDashboard,
@@ -117,6 +117,7 @@ export default function RsvpDashboardPage() {
 
       {canConnect && !error && (
         <>
+          <p><Link className="button button-outline" to={`/admin/photos?${new URLSearchParams({ key: accessToken })}`}>Quản trị ảnh</Link></p>
           <InvitationManager key={accessToken} accessToken={accessToken} onCreated={refreshDashboard} />
           <div className="dashboard-summary" aria-label="Tóm tắt RSVP">
             <article>
