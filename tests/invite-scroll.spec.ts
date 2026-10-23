@@ -108,7 +108,7 @@ for (const width of [320, 1440]) {
     await page.locator('.cover').evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
     const navigation = page.getByRole('navigation', { name: 'Main navigation' })
     await expect(navigation).toBeVisible()
-    for (const [label, target] of [['Gallery', '#gallery'], ['Info', '#event-details'], ['Home', '#home']]) {
+    for (const [label, target] of [['Gallery', '#gallery'], ['Info', '#event-details'], ['Message', '#rsvp'], ['Home', '#home']]) {
       await navigation.getByRole('link', { name: label, exact: true }).click()
       await expect.poll(() => page.locator(target).evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2)
       await expect(page).toHaveURL(new RegExp(`${target}$`))

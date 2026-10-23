@@ -19,7 +19,7 @@ import { flushSync } from "react-dom";
 
 gsap.registerPlugin(useGSAP, SplitText);
 
-export type TiltSlidePage = "home" | "gallery" | "info";
+export type TiltSlidePage = "home" | "gallery" | "info" | "message";
 /** @deprecated Use TiltSlidePage */
 export type ViewPage = TiltSlidePage;
 
@@ -464,7 +464,7 @@ export function TiltSlideTransitionNavbar({
 
   useEffect(() => {
     if (!pageHrefs || onNavigate) return;
-    const sections = (["home", "gallery", "info"] as const).flatMap(id => {
+    const sections = navItems.flatMap(({ id }) => {
       const href = pageHrefs[id];
       const element = href?.startsWith("#") ? document.getElementById(href.slice(1)) : null;
       return element ? [{ id, element }] : [];
@@ -478,7 +478,7 @@ export function TiltSlideTransitionNavbar({
     });
     sections.forEach(({ element }) => observer.observe(element));
     return () => observer.disconnect();
-  }, [pageHrefs, onNavigate]);
+  }, [pageHrefs, onNavigate, navItems]);
 
 
   useEffect(() => () => {

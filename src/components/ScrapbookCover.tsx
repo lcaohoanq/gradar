@@ -38,7 +38,13 @@ export default function ScrapbookCover({ invite }: { invite: Invite }) {
           animateSections
           activePage="home"
           brandName=""
-          pageHrefs={{ home: '#home', gallery: '#gallery', info: '#event-details' }}
+          navItems={[
+            { id: 'home', label: 'Home' },
+            { id: 'gallery', label: 'Gallery' },
+            { id: 'info', label: 'Info' },
+            { id: 'message', label: 'Message' },
+          ]}
+          pageHrefs={{ home: '#home', gallery: '#gallery', info: '#event-details', message: '#rsvp' }}
         />
       </header>
       <div className="cover-image">
