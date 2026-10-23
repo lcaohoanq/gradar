@@ -11,6 +11,7 @@ import useSectionPaging from '../hooks/useSectionPaging'
 import { getInvitation, rsvpConfigured } from '../services/rsvp'
 import LoadingFallback from '../components/LoadingFallback'
 import ClosingNote from '../components/ClosingNote'
+import PersonalNote from '../components/PersonalNote'
 
 export default function InvitePage() {
   const { slug } = useParams()
@@ -53,8 +54,8 @@ function ResolvedInvite({ slug, accessToken }: { slug?: string; accessToken: str
   return (
     <div className="invite-page" ref={pageRef}>
       <ScrapbookCover invite={invite} />
+      <PersonalNote />
       <MemoryGallery />
-      {/* <PersonalNote invite={invite} /> */}
       <EventDetails />
       <RSVPPreview invite={invite} />
       <ClosingNote />

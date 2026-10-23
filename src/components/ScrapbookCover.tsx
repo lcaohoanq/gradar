@@ -8,10 +8,12 @@ import CoverInvitation from './CoverInvitation'
 export default function ScrapbookCover({ invite }: { invite: Invite }) {
   const coverRef = useRef<HTMLElement>(null)
   const [entered, setEntered] = useState(false)
+  const [onCover, setOnCover] = useState(true)
   useEffect(() => {
     function checkEntry() {
       const bounds = coverRef.current?.getBoundingClientRect()
       setEntered(Boolean(bounds && bounds.top <= 2))
+      setOnCover(Boolean(bounds && bounds.bottom > innerHeight * 0.6))
     }
     checkEntry()
     window.addEventListener('scroll', checkEntry, { passive: true })
@@ -31,7 +33,7 @@ export default function ScrapbookCover({ invite }: { invite: Invite }) {
       <div className="cover-intro-midpoint" aria-hidden="true" />
     </section>
     <section ref={coverRef} className="cover" id="home" aria-labelledby="cover-title">
-      <header className="cover-header" data-entered={entered}>
+      <header className="cover-header" data-entered={entered} data-on-cover={onCover}>
         <TiltSlideTransitionNavbar
           animateSections
           activePage="home"

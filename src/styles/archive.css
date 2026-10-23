@@ -25,7 +25,8 @@ html.invite-paging {
 }
 
 .invite-page>.gallery,
-.invite-page>.closing {
+.invite-page>.closing,
+.invite-page>.personal-note {
   display: grid;
 }
 
@@ -616,57 +617,6 @@ html.invite-paging {
   letter-spacing: 0.025em;
 }
 
-.personal-note {
-  display: grid;
-  grid-template-columns: 1fr 2.4fr;
-  gap: 30px;
-  padding: 48px 56px;
-  background: var(--color-note);
-}
-
-.note-margin {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 30px;
-  color: #6c655b;
-}
-
-.note-asterisk {
-  color: var(--color-accent);
-  font-size: 64px;
-  line-height: 1;
-}
-
-.note-content h2 {
-  font-family: var(--font-body);
-  font-size: 18px;
-  margin-top: 18px;
-  letter-spacing: 0;
-}
-
-.note-body {
-  margin-top: 21px;
-  max-width: var(--reading-width);
-  color: #4f4a43;
-  font-size: 15px;
-  line-height: 2.05;
-}
-
-.note-signoff {
-  margin-top: 25px;
-  font-size: 11px;
-  color: #655f56;
-}
-
-.signature {
-  display: block;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 32px;
-  color: var(--color-accent);
-}
-
 .event-details,
 .rsvp-preview {
   display: grid;
@@ -865,7 +815,8 @@ html.invite-paging {
   line-height: 1.7;
 }
 
-.closing {
+.closing,
+.personal-note {
   text-align: center;
   padding: 55px 0 65px;
   overflow: clip;
@@ -884,12 +835,22 @@ html.invite-paging {
   letter-spacing: -0.02em;
 }
 
-.closing .closing-note {
+.closing .closing-note,
+.personal-note .closing-note {
   max-width: 480px;
   margin: 0 auto 24px;
   font-size: 13px;
   line-height: 1.95;
   color: #5b5750;
+}
+
+.personal-note .closing-note {
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+
+.personal-note .closing-note p + p {
+  margin-top: 1em;
 }
 
 .closing-content>p em {
@@ -1190,10 +1151,6 @@ html.invite-paging {
     grid-template-columns: 1fr 1.2fr;
   }
 
-  .personal-note {
-    padding: 35px;
-    grid-template-columns: 1fr 3fr;
-  }
 
   .header-right {
     gap: 24px;
@@ -1288,24 +1245,9 @@ html.invite-paging {
     padding: 2px 5px;
   }
 
-  .personal-note {
-    grid-template-columns: 1fr;
-    gap: 24px;
-    padding: 30px;
-  }
 
-  .note-margin {
-    flex-direction: row;
-    align-items: center;
-  }
 
-  .note-asterisk {
-    font-size: 30px;
-  }
 
-  .note-body {
-    font-size: 14px;
-  }
 
   .event-details,
   .rsvp-preview {
@@ -1393,9 +1335,6 @@ html.invite-paging {
     padding: 8px;
   }
 
-  .personal-note {
-    padding: 24px;
-  }
 
   .event-list {
     gap: 0 15px;
@@ -1504,7 +1443,8 @@ html.invite-paging {
   }
 }
 
-.cover-header .tst-navbar:not([data-active-page="home"]) {
+.cover-header .tst-navbar:not([data-active-page="home"]),
+.cover-header[data-on-cover="false"] .tst-navbar {
   --fg: var(--color-ink);
   background: transparent;
   text-shadow: none;

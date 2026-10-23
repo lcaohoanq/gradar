@@ -67,11 +67,6 @@
 
 .message-typewriter-drawing {
   border-radius: 20px;
-  transition: background 0.4s;
-}
-
-.message-typewriter.is-typing .message-typewriter-drawing {
-  background: radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--typewriter-glow) 10%, transparent), transparent 68%);
 }
 
 .message-typewriter [data-typewriter-surface]:focus-visible {

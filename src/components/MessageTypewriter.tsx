@@ -2,14 +2,36 @@ import { memo, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { CSSProperties, ReactNode, Ref } from 'react'
 import illustration from '../assets/typewriter.svg?raw'
+import lampIllustration from '../assets/desk-lamp.svg?raw'
+import padIllustration from '../assets/desk-pad.svg?raw'
 import { createTypewriterSound } from '../lib/typewriter-sound'
 import '../styles/typewriter.css'
 
 // Only the local illustration enters innerHTML. The editor is mounted by React.
-const drawingMarkup = illustration.replace('aria-hidden="true"', '').replace(
+const machineMarkup = illustration.replace(/^.*?<svg[^>]*>/s, '').replace('</svg>', '').replace(
   '<g data-part="typewriter-feed"><g data-part="typewriter-lines"></g></g>',
   '<g data-part="typewriter-feed"><g data-part="typewriter-lines"></g></g><foreignObject class="typewriter-paper-editor" x="8" y="8" width="114" height="84"><div xmlns="http://www.w3.org/1999/xhtml" data-part="typewriter-editor-slot"></div></foreignObject>',
 )
+const lampMarkup = lampIllustration.replace(/^.*?<svg[^>]*>/s, '').replace('</svg>', '')
+const padMarkup = padIllustration.replace(/^.*?<svg[^>]*>/s, '').replace('</svg>', '')
+const drawingMarkup = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -45 800 525">
+  <defs>
+    <filter id="desk-lamp-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="desk-lamp-bloom" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+    <linearGradient id="desk-light-cone" x1="452" y1="45" x2="360" y2="320" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffd397" stop-opacity=".26"/><stop offset=".55" stop-color="#ffc77b" stop-opacity=".09"/><stop offset="1" stop-color="#ffb05c" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="desk-light-pool"><stop stop-color="#dca25c" stop-opacity=".28"/><stop offset="1" stop-color="#dca25c" stop-opacity="0"/></radialGradient>
+  </defs>
+  ${padMarkup}
+  <ellipse class="desk-light-pool" cx="335" cy="275" rx="285" ry="155" fill="url(#desk-light-pool)"/>
+  <g class="typewriter-entrance"><g class="typewriter-machine">${machineMarkup}</g></g>
+  <path class="desk-light-cone" d="M426 30 Q452 18 480 44 L540 323 Q360 410 165 275 Z" fill="url(#desk-light-cone)"/>
+  <g class="desk-lamp-entrance">
+    <g class="desk-lamp" transform="translate(220 -70)">${lampMarkup}</g>
+    <foreignObject class="desk-lamp-control" x="608" y="126" width="54" height="46"><div xmlns="http://www.w3.org/1999/xhtml" data-part="desk-lamp-control-slot"></div></foreignObject>
+  </g>
+</svg>`
 const Drawing = memo(function Drawing({ onMount }: { onMount: Ref<HTMLDivElement> }) {
   return <div ref={onMount} className="message-typewriter-drawing" dangerouslySetInnerHTML={{ __html: drawingMarkup }} />
 })
@@ -21,13 +43,16 @@ type Props = {
   disabled: boolean
   onFocus: () => void
   onPress: (key: string) => void
+  lampOn: boolean
+  onToggleLamp: () => void
 }
 
 export type TypewriterHandle = { strike: (key: string) => void }
 
-export default function MessageTypewriter({ ref, message, editor, disabled, onFocus, onPress }: Props) {
+export default function MessageTypewriter({ ref, message, editor, disabled, onFocus, onPress, lampOn, onToggleLamp }: Props) {
   const [drawingRoot, setDrawingRoot] = useState<HTMLDivElement | null>(null)
   const editorTarget = drawingRoot?.querySelector('[data-part="typewriter-editor-slot"]')
+  const lampTarget = drawingRoot?.querySelector('[data-part="desk-lamp-control-slot"]')
   const root = useRef<HTMLDivElement>(null)
   const viewport = useRef<HTMLDivElement>(null)
   const sound = useRef<ReturnType<typeof createTypewriterSound> | null>(null)
@@ -140,7 +165,7 @@ export default function MessageTypewriter({ ref, message, editor, disabled, onFo
   }, [message, muted])
 
   return (
-    <div className="message-typewriter" ref={root} data-disabled={disabled} style={{ '--typewriter-zoom': zoom } as CSSProperties}>
+    <div className="message-typewriter" ref={root} data-disabled={disabled} data-lamp-on={lampOn} style={{ '--typewriter-zoom': zoom } as CSSProperties}>
       <div className="message-typewriter-viewport" ref={viewport}>
       <div
         role="group"
@@ -150,15 +175,17 @@ export default function MessageTypewriter({ ref, message, editor, disabled, onFo
         aria-disabled={disabled}
         // A native textarea owns keyboard input so Vietnamese IMEs can compose,
         // replace syllables, move the caret and use the clipboard normally.
-        onFocus={() => { if (!disabled) onFocus() }}
+        onFocus={(event) => { if (!disabled && !(event.target as Element).closest('button')) onFocus() }}
         onKeyDown={(event) => {
+          if ((event.target as Element).closest('button')) return
           if (!disabled && (event.key === 'Enter' || event.key === ' ')) {
             event.preventDefault()
             onFocus()
           }
         }}
-        onMouseDown={(event) => { if (!(event.target as Element).closest('textarea')) event.preventDefault() }}
+        onMouseDown={(event) => { if (!(event.target as Element).closest('textarea, button')) event.preventDefault() }}
         onClick={(event) => {
+          if ((event.target as Element).closest('button')) return
           if (disabled) return
           const target = event.target as Element
           const key = target.closest('[data-key]')?.getAttribute('data-key')
@@ -177,6 +204,12 @@ export default function MessageTypewriter({ ref, message, editor, disabled, onFo
       </div>
       </div>
       {editorTarget && editor && createPortal(editor, editorTarget)}
+      {lampTarget && createPortal(
+        <button type="button" className="desk-lamp-switch" aria-label="Đèn bàn" aria-disabled={false} aria-pressed={lampOn} title={lampOn ? 'Tắt đèn bàn' : 'Bật đèn bàn'} onClick={onToggleLamp}>
+          <span className="visually-hidden">{lampOn ? 'Tắt đèn bàn' : 'Bật đèn bàn'}</span>
+          <span className="desk-lamp-switch-hint" aria-hidden="true">Bật đèn ↑</span>
+        </button>, lampTarget,
+      )}
       {/* <p className="message-typewriter-caption">Telex: aa → â · dd → đ · s/f/r/x/j để thêm dấu</p> */}
       {/* <div className="message-typewriter-tools">
         <label className="message-typewriter-zoom">

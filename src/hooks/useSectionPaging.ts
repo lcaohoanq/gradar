@@ -74,9 +74,16 @@ export default function useSectionPaging(pageKey: string | undefined) {
 
       animating = true
       root.classList.add('invite-paging')
+      const desktopDesk = window.matchMedia('(min-width: 1001px) and (hover: hover) and (pointer: fine)').matches
+        && sections.some(section => {
+          if (section.id !== 'rsvp') return false
+          const top = section.getBoundingClientRect().top + start
+          return Math.abs(start - top) < 2 || Math.abs(target - top) < 2
+        })
+      const duration = desktopDesk ? 850 : 650
       const started = performance.now()
       function tick(time: number) {
-        const progress = Math.min(1, (time - started) / 650)
+        const progress = Math.min(1, (time - started) / duration)
         const eased = progress < 0.5
           ? 4 * progress ** 3
           : 1 - (-2 * progress + 2) ** 3 / 2
