@@ -3,7 +3,6 @@ import { useParams, useSearchParams } from 'react-router-dom'
 import { getInvite, type Invite } from '../data/invites'
 import ScrapbookCover from '../components/ScrapbookCover'
 import MemoryGallery from '../components/MemoryGallery'
-import EventDetails from '../components/EventDetails'
 import RSVPPreview from '../components/RSVPPreview'
 import NotFoundPage from './NotFoundPage'
 import { invitationCopy } from '../data/copy'
@@ -54,8 +53,6 @@ function ResolvedInvite({ slug, accessToken }: { slug?: string; accessToken: str
     <div className="invite-page" ref={pageRef}>
       <ScrapbookCover invite={invite} />
       <MemoryGallery />
-      {/* <PersonalNote invite={invite} /> */}
-      <EventDetails />
       <RSVPPreview invite={invite} />
       <ClosingNote />
     </div>

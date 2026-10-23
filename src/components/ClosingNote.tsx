@@ -20,7 +20,7 @@ export default function ClosingNote() {
   })
 
   return (
-    <div className="closing section-space" ref={sectionRef}>
+    <div className="closing section-space" id="closing" ref={sectionRef}>
       <div className="closing-content">
         <motion.p {...reveal(0)}>
           For all that was.

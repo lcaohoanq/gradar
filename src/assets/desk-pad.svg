@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -45 800 525" aria-hidden="true">
+  <defs>
+    <linearGradient id="desk-pad-surface" x1="0" y1="510" x2="400" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#262a24"/>
+      <stop offset=".55" stop-color="#20251f"/>
+      <stop offset="1" stop-color="#191f1c"/>
+    </linearGradient>
+    <radialGradient id="desk-pad-warmth" cx=".55" cy=".48" r=".65">
+      <stop stop-color="#c39a61" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#c39a61" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g class="desk-pad" pointer-events="none">
+    <!-- The same 30-degree ground plane as the machine and lamp base. -->
+    <g transform="matrix(.8660254 .5 -.8660254 .5 430 -5)">
+      <rect class="desk-pad-edge" width="400" height="510" rx="18"/>
+    </g>
+    <g transform="matrix(.8660254 .5 -.8660254 .5 430 -10)">
+      <rect class="desk-pad-surface" width="400" height="510" rx="18"/>
+      <rect class="desk-pad-warmth" width="400" height="510" rx="18" fill="url(#desk-pad-warmth)"/>
+      <rect class="desk-pad-seam" x="9" y="9" width="382" height="492" rx="12"/>
+      <g class="desk-pad-corners">
+        <circle cx="21" cy="21" r="3"/>
+        <circle cx="379" cy="21" r="3"/>
+        <circle cx="21" cy="489" r="3"/>
+        <circle cx="379" cy="489" r="3"/>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,30 +1,18 @@
-import type { Invite } from '../data/invites'
-import { archive } from '../data/event'
+import { personalNoteCopy } from '../data/copy'
 
-export default function PersonalNote({ invite }: { invite: Invite }) {
+export default function PersonalNote() {
   return (
     <section
       className="personal-note section-space"
-      aria-labelledby="note-title"
+      id="personal-note"
+      aria-label="Đôi lời từ mình"
     >
-      <div className="note-margin">
-        <span className="meta">02 / Đôi lời</span>
-        <span className="note-asterisk" aria-hidden="true">
-          ✳
-        </span>
-      </div>
-      <div className="note-content">
-        <p className="sample-label">
-          {invite.sample
-            ? `Lời nhắn thử nghiệm · ${invite.relationshipLabel}`
-            : 'Lời nhắn dành riêng cho bạn'}
-        </p>
-        <h2 id="note-title">Đôi lời gửi {invite.name},</h2>
-        <p className="note-body">{invite.message}</p>
-        <p className="note-signoff">
-          Hẹn gặp ở một chương mới,
-          <span className="signature">{archive.host}</span>
-        </p>
+      <div className="closing-content">
+        <div className="closing-note">
+          {personalNoteCopy.paragraphs.map((paragraph, index) => (
+            <p key={index}>{paragraph}</p>
+          ))}
+        </div>
       </div>
     </section>
   )

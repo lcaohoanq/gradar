@@ -5,6 +5,8 @@ import type { Invite } from '../data/invites'
 import MessageTypewriter from './MessageTypewriter'
 import type { TypewriterHandle } from './MessageTypewriter'
 import useVietnameseKeyboard from '../hooks/useVietnameseKeyboard'
+import useDeskLamp from '../hooks/useDeskLamp'
+import '../styles/desk-lamp.css'
 import {
   getRsvp,
   rsvpConfigured,
@@ -42,6 +44,7 @@ export default function RSVPPreview({ invite }: Props) {
   const messageInput = useRef<HTMLTextAreaElement>(null)
   const typewriter = useRef<TypewriterHandle>(null)
   const vietnameseKeyboard = useVietnameseKeyboard()
+  const { section: lampSection, desktop: lampDesktop, phase: lampPhase, on: lampOn, toggle: toggleLamp } = useDeskLamp()
   const [loading, setLoading] = useState(canConnect)
   const [submitting, setSubmitting] = useState(false)
   const [invalidLink, setInvalidLink] = useState(false)
@@ -154,7 +157,11 @@ export default function RSVPPreview({ invite }: Props) {
 
   return (
     <section
-      className="rsvp-preview section-space"
+      ref={lampSection}
+      id="rsvp"
+      className={`rsvp-preview section-space${lampDesktop ? ' rsvp-lamp-section' : ''}`}
+      data-lamp-phase={lampPhase}
+      data-lamp-on={lampOn}
       aria-labelledby="rsvp-title"
     >
       <div className="rsvp-intro">
@@ -163,6 +170,8 @@ export default function RSVPPreview({ invite }: Props) {
           ref={typewriter}
           message={message}
           disabled={disabled || !vietnameseKeyboard.ready}
+          lampOn={lampOn}
+          onToggleLamp={toggleLamp}
           editor={
             <textarea
               ref={paperInput}
@@ -174,12 +183,20 @@ export default function RSVPPreview({ invite }: Props) {
               value={message}
               disabled={disabled}
               onChange={changeMessage}
-              placeholder="Bấm vào giấy để viết vài lời…"
+              onFocus={() => { if (!lampOn) toggleLamp() }}
+              placeholder="Có vài lời muốn gửi Hoàng?"
             />
           }
           onFocus={focusMessage}
           onPress={pressTypewriterKey}
         />
+        <div className="desk-writing-guide">
+          <span className="desk-writing-eyebrow">Một góc nhỏ, vài lời thân thương</span>
+          <p id="paper-message-help" role="status" aria-live="polite">
+            Bấm vào tờ giấy để viết lời nhắn. Đèn bàn có thể bật hoặc tắt tùy bạn.
+          </p>
+          <span className="desk-message-count">{message.length}/500 ký tự</span>
+        </div>
         {/* <p className="paper-message-help" id="paper-message-help">{message.length}/500 ký tự</p> */}
         {vietnameseKeyboard.failed && <p className="control-help">Chưa tải được bộ gõ trên máy. Bạn có thể nhập tiếng Việt trong ô lời nhắn.</p>}
         {/* <p>Một lời hẹn nhỏ, một niềm vui lớn.</p>

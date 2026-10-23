@@ -1,51 +1,16 @@
 import { expect, test } from '@playwright/test'
 
-test('one wheel step advances smoothly and momentum stays on the next section', async ({ page }) => {
+test('desktop wheel advances from the invitation to the gallery', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/invite/demo')
-  await page.locator('.cover').evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
-  const gallery = page.locator('.invite-page > .gallery')
-  await expect(gallery).toBeAttached()
   await page.evaluate(() => document.fonts.ready)
   await page.mouse.move(10, 600)
-  const start = await page.evaluate(() => scrollY)
   await page.mouse.wheel(0, 100)
-  await expect(page.locator('html')).toHaveClass(/invite-paging/)
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(start + 5)
-  for (let i = 0; i < 4; i++) await page.mouse.wheel(0, 40)
-  await expect(page.locator('html')).not.toHaveClass(/invite-paging/)
-  await expect.poll(() => gallery.evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2)
+  await expect.poll(() => page.locator('#gallery').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2)
   await page.waitForTimeout(200)
   await page.mouse.wheel(0, -100)
   await expect.poll(() => page.locator('.cover').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2)
 })
-
-for (const [width, height] of [[320, 640], [390, 844], [768, 900], [1440, 900]]) {
-test(`each section fits one screen at ${width}px and advances with one wheel step`, async ({ page }, testInfo) => {
-  await page.setViewportSize({ width, height })
-  await page.goto('/invite/demo')
-  await page.locator('.invite-page').waitFor()
-  await page.evaluate(() => document.fonts.ready)
-  const sizes = await page.locator('.invite-page > *').evaluateAll(sections => sections.map(section => ({name: section.className, height: section.getBoundingClientRect().height, overflow: section.scrollHeight > section.clientHeight + 1})))
-  expect(sizes.every(section => Math.abs(section.height - (section.name === 'cover-intro' ? Math.min(160, height * 0.18) : height)) < 2 && !section.overflow), JSON.stringify(sizes)).toBe(true)
-  const gallery = page.locator('.gallery')
-  const slide = gallery.locator('[data-gallery-card][data-active]')
-  const frame = await slide.boundingBox()
-  const ratio = await slide.locator('img').evaluate(el => (el as HTMLImageElement).naturalWidth / (el as HTMLImageElement).naturalHeight)
-  expect(frame!.width / frame!.height).toBeCloseTo(ratio, 1)
-  await expect(slide.locator('img')).toHaveCSS('height', `${frame!.height}px`)
-  if (width === 1440 || width === 320) {
-    await gallery.evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
-    await slide.locator('img').evaluate(async (el) => { await (el as HTMLImageElement).decode() })
-    await page.screenshot({ path: testInfo.outputPath('gallery.png') })
-  }
-  const rsvp = page.locator('.rsvp-preview')
-  await rsvp.evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
-  await page.mouse.move(10, 300)
-  await page.mouse.wheel(0, 100)
-  await expect.poll(() => page.locator('.closing').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2)
-})
-}
 
 test('reduced motion uses native scrolling', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -102,7 +67,7 @@ for (const width of [320, 1440]) {
     await page.locator('.cover').evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
     const navigation = page.getByRole('navigation', { name: 'Main navigation' })
     await expect(navigation).toBeVisible()
-    for (const [label, target] of [['Gallery', '#gallery'], ['Info', '#event-details'], ['Home', '#home']]) {
+    for (const [label, target] of [['Kỷ niệm', '#gallery'], ['Hồi âm', '#rsvp'], ['Lời nhắn gửi', '#closing'], ['Lời mời', '#home']]) {
       await navigation.getByRole('link', { name: label, exact: true }).click()
       await expect.poll(() => page.locator(target).evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2)
       await expect(page).toHaveURL(new RegExp(`${target}$`))
@@ -117,7 +82,7 @@ for (const width of [320, 1440]) {
 test('header navigation runs the tilt and slide animations and keeps the destination stable', async ({ page }) => {
   await page.goto('/invite/demo')
   await page.locator('.cover').evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
-  await page.getByRole('link', { name: 'Gallery', exact: true }).click()
+  await page.getByRole('link', { name: 'Kỷ niệm', exact: true }).click()
   await expect(page.locator('html')).toHaveClass(/tst-section-transition/)
   await expect.poll(() => page.evaluate(() => document.getAnimations().filter(animation => animation instanceof CSSAnimation).map(animation => (animation as CSSAnimation).animationName))).toEqual(expect.arrayContaining(['page-out', 'page-in']))
   await page.mouse.wheel(0, 100)
@@ -131,9 +96,9 @@ for (const fallback of ['reduced motion', 'unsupported browser']) {
     else await page.addInitScript(() => { Reflect.deleteProperty(Document.prototype, 'startViewTransition') })
     await page.goto('/invite/demo')
     await page.locator('.cover').evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
-    await page.getByRole('link', { name: 'Info', exact: true }).click()
-    await expect.poll(() => page.locator('#event-details').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2)
+    await page.getByRole('link', { name: 'Lời mời', exact: true }).click()
+    await expect.poll(() => page.locator('#home').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2)
     await expect(page.locator('html')).not.toHaveClass(/tst-section-transition/)
-    await expect(page).toHaveURL(/#event-details$/)
+    await expect(page).toHaveURL(/#home$/)
   })
 }

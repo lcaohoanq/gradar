@@ -47,9 +47,9 @@ test('gallery keyboard and wheel controls leave vertical section navigation avai
   await gallery.locator('[data-gallery-card][data-active]').dispatchEvent('wheel', { deltaX: 0, deltaY: 100 })
   await expect(active).toHaveAttribute('src', galleryUrls[2])
   await expect.poll(() => gallery.evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2)
-  await expect(gallery.getByRole('button', { name: /Ảnh trước|Ảnh tiếp theo/ })).toHaveCount(0)
+  await expect(gallery.getByRole('button', { name: /Ảnh trước|Ảnh tiếp theo/ })).toHaveCount(2)
   await stack.dispatchEvent('wheel', { deltaY: 100, deltaX: 0 })
-  await expect.poll(() => page.locator('#event-details').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2)
+  await expect.poll(() => page.locator('#rsvp').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2)
 })
 
 test('touch swipe advances images while portrait and landscape viewers stay usable', async ({ browser }) => {
@@ -134,7 +134,10 @@ test('autoplay pauses on hover, follows wheel direction and resumes after leavin
   const viewer = page.getByRole('dialog')
   await page.clock.fastForward(6200)
   await expect(viewer.locator('img')).toHaveAttribute('src', galleryUrls[2])
-  await page.keyboard.press('Escape')
+  // This test controls the autoplay clock; exit animations use the browser timeline.
+  // The motion suite covers animated Escape/button/backdrop dismissal with real time.
+  await viewer.evaluate(dialog => (dialog as HTMLDialogElement).close())
+  await expect(viewer).toHaveCount(0)
   await leaveImage()
   await page.clock.fastForward(3100)
   await expect(active.locator('img')).toHaveAttribute('src', galleryUrls[3])

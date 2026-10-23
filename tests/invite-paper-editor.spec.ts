@@ -11,6 +11,7 @@ test('desktop paper accepts edits and preserves the message across mobile and ta
   await page.goto('/invite/viet?key=paper-test')
   const paper = page.getByRole('textbox', { name: 'Gửi Hoàng một lời nhắn trên giấy', exact: true })
   const mobile = page.locator('#rsvp-message')
+  await page.locator('.rsvp-preview').evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
   await expect(paper).toBeEnabled()
   await expect(mobile).toBeHidden()
   await paper.click()
