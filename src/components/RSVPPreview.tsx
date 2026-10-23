@@ -44,7 +44,7 @@ export default function RSVPPreview({ invite }: Props) {
   const messageInput = useRef<HTMLTextAreaElement>(null)
   const typewriter = useRef<TypewriterHandle>(null)
   const vietnameseKeyboard = useVietnameseKeyboard()
-  const { section: lampSection, desktop: lampDesktop, phase: lampPhase, on: lampOn, canWrite: canWriteMessage, toggle: toggleLamp } = useDeskLamp()
+  const { section: lampSection, desktop: lampDesktop, phase: lampPhase, on: lampOn, toggle: toggleLamp } = useDeskLamp()
   const [loading, setLoading] = useState(canConnect)
   const [submitting, setSubmitting] = useState(false)
   const [invalidLink, setInvalidLink] = useState(false)
@@ -83,7 +83,6 @@ export default function RSVPPreview({ invite }: Props) {
   }
 
   function focusMessage() {
-    if (!canWriteMessage) return
     activeMessageInput()?.focus({ preventScroll: true })
   }
 
@@ -100,7 +99,7 @@ export default function RSVPPreview({ invite }: Props) {
   }
 
   function pressTypewriterKey(key: string) {
-    if (disabled || !vietnameseKeyboard.ready || !canWriteMessage) return
+    if (disabled || !vietnameseKeyboard.ready) return
     const input = activeMessageInput()
     const start = input?.selectionStart ?? message.length
     const end = input?.selectionEnd ?? message.length
@@ -170,7 +169,7 @@ export default function RSVPPreview({ invite }: Props) {
         <MessageTypewriter
           ref={typewriter}
           message={message}
-          disabled={disabled || !vietnameseKeyboard.ready || !canWriteMessage}
+          disabled={disabled || !vietnameseKeyboard.ready}
           lampOn={lampOn}
           onToggleLamp={toggleLamp}
           editor={
@@ -182,8 +181,9 @@ export default function RSVPPreview({ invite }: Props) {
               lang="vi"
               maxLength={500}
               value={message}
-              disabled={disabled || !canWriteMessage}
+              disabled={disabled}
               onChange={changeMessage}
+              onFocus={() => { if (!lampOn) toggleLamp() }}
               placeholder="Có vài lời muốn gửi Hoàng?"
             />
           }
@@ -193,9 +193,7 @@ export default function RSVPPreview({ invite }: Props) {
         <div className="desk-writing-guide">
           <span className="desk-writing-eyebrow">Một góc nhỏ, vài lời thân thương</span>
           <p id="paper-message-help" role="status" aria-live="polite">
-            {lampPhase === 'off' ? (message ? 'Bật đèn trên đế để viết tiếp nhé.' : 'Bật đèn trên đế để viết lời nhắn nhé.')
-              : canWriteMessage ? 'Bấm vào tờ giấy để viết lời nhắn.'
-                : 'Đợi một chút, góc bàn đang xuất hiện…'}
+            Bấm vào tờ giấy để viết lời nhắn. Đèn bàn có thể bật hoặc tắt tùy bạn.
           </p>
           <span className="desk-message-count">{message.length}/500 ký tự</span>
         </div>

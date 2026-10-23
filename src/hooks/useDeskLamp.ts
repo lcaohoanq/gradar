@@ -72,11 +72,11 @@ export default function useDeskLamp() {
       root.classList.toggle('desk-lamp-active', desktop && presence > 0.55)
       if (visited.current || !(desktop && !reducedMotion ? progress >= 0.96 : visible)) return
       visited.current = true
-      if (!desktop || reducedMotion) setPhase('off')
+      if (!desktop || reducedMotion) setPhase('ready')
       else {
         setPhase('dark')
-        // Finish the entrance with the lamp off; only the switch turns it on.
-        timers.current.push(setTimeout(() => setPhase('off'), 1250))
+        // Light the desk after its entrance; writing never depends on the switch.
+        timers.current.push(setTimeout(() => setPhase('ready'), 1250))
       }
     }
 
@@ -105,7 +105,6 @@ export default function useDeskLamp() {
   useEffect(() => () => clearTimers(), [])
 
   const on = phase === 'ready'
-  const canWrite = !desktop || on
 
   function toggle() {
     clearTimers()
@@ -113,5 +112,5 @@ export default function useDeskLamp() {
     setPhase(on ? 'off' : 'ready')
   }
 
-  return { section, desktop, phase, on, canWrite, toggle }
+  return { section, desktop, phase, on, toggle }
 }

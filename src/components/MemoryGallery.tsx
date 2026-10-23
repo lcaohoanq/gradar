@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useInView } from 'motion/react'
 import { InfiniteScrollingImages } from '@/components/ui/infinite-scrolling-images'
 import { galleryImages } from '@/components/ui/gallery-images'
@@ -6,7 +6,16 @@ import { getGalleryCaptions } from '@/services/gallery'
 import { rsvpConfigured } from '@/services/rsvp'
 import GalleryViewer from '@/components/ui/gallery-viewer'
 
+const touchQuery = '(hover: none), (pointer: coarse), (max-width: 700px)'
+function subscribeTouch(notify: () => void) {
+  const media = window.matchMedia(touchQuery)
+  media.addEventListener('change', notify)
+  return () => media.removeEventListener('change', notify)
+}
+
 export default function MemoryGallery() {
+  const touchLayout = useSyncExternalStore(subscribeTouch, () => window.matchMedia(touchQuery).matches, () => false)
+  const [paused, setPaused] = useState(false)
   const [captions, setCaptions] = useState<Record<string, string>>({})
   useEffect(() => {
     if (!rsvpConfigured) return
@@ -37,12 +46,12 @@ export default function MemoryGallery() {
         <InfiniteScrollingImages
           className="memory-gallery-stack"
           items={images}
-          autoplay={inView && !isViewing}
+          autoplay={inView && !isViewing && !touchLayout && !paused}
           autoplayIntervalSeconds={3}
           index={index}
           onIndexChange={setIndex}
           onItemClick={() => setIsViewing(true)}
-          interactionAxis="vertical"
+          interactionAxis={touchLayout ? 'horizontal' : 'vertical'}
           wheelOnCardsOnly
           minUpdateInterval={220}
           keyboardControls={!isViewing}
@@ -52,7 +61,14 @@ export default function MemoryGallery() {
           data-infinite-gallery
         />
       ) : <p>Chưa có ảnh kỷ niệm.</p>}
-      {activeImage?.caption && <p className="memory-gallery-caption">{activeImage.caption}</p>}
+      <p className="memory-gallery-caption" aria-hidden={!activeImage?.caption} tabIndex={activeImage?.caption ? 0 : undefined}>{activeImage?.caption ?? ''}</p>
+      {images.length > 0 && <div className="memory-gallery-controls">
+        <button type="button" aria-label="Ảnh trước" onClick={() => { setPaused(true); setIndex(index - 1) }}>←</button>
+        <span className="memory-gallery-count" aria-live="off">{((index % images.length) + images.length) % images.length + 1} / {images.length}</span>
+        <button type="button" aria-label="Ảnh tiếp theo" onClick={() => { setPaused(true); setIndex(index + 1) }}>→</button>
+        {!touchLayout && <button className="gallery-autoplay" type="button" onClick={() => setPaused(!paused)}>{paused ? 'Tự chuyển ảnh' : 'Dừng tự chuyển'}</button>}
+      </div>}
+      {images.length > 0 && <p className="memory-gallery-help">{touchLayout ? 'Vuốt ngang để xem ảnh · Chạm ảnh để phóng to' : 'Cuộn trên ảnh để đổi ảnh · Bấm ảnh để phóng to'}</p>}
       {isViewing && <GalleryViewer items={images} index={index} onIndexChange={setIndex} onClose={closeViewer} />}
     </section>
   )

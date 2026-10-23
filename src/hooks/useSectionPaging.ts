@@ -26,7 +26,7 @@ export default function useSectionPaging(pageKey: string | undefined) {
         event.preventDefault()
         return
       }
-      if (event.ctrlKey || reducedMotion.matches || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
+      if (event.ctrlKey || window.matchMedia('(hover: none), (pointer: coarse), (max-width: 700px)').matches || reducedMotion.matches || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
       if (event.target instanceof Element) {
         if (event.target.closest('input, textarea, select, [contenteditable="true"]')) return
         // Leave independently scrollable controls to the browser.
@@ -56,12 +56,7 @@ export default function useSectionPaging(pageKey: string | undefined) {
 
       const sections = Array.from(page!.children)
       const start = window.scrollY
-      const tops = sections.flatMap(section => {
-        const top = section.getBoundingClientRect().top + start
-        return section.classList.contains('cover-intro')
-          ? [top, top + section.getBoundingClientRect().height / 2]
-          : [top]
-      })
+      const tops = sections.map(section => section.getBoundingClientRect().top + start)
       let index = 0
       for (let i = 0; i < tops.length; i++) {
         if (tops[i] <= start + 2) index = i

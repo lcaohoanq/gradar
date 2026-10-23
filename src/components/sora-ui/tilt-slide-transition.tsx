@@ -19,7 +19,7 @@ import { flushSync } from "react-dom";
 
 gsap.registerPlugin(useGSAP, SplitText);
 
-export type TiltSlidePage = "home" | "gallery" | "info" | "message";
+export type TiltSlidePage = "home" | "gallery" | "info" | "message" | "closing";
 /** @deprecated Use TiltSlidePage */
 export type ViewPage = TiltSlidePage;
 

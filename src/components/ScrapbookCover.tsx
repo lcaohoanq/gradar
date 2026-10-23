@@ -4,15 +4,14 @@ import { photos } from '../data/photos'
 import SamplePhoto from './SamplePhoto'
 import { TiltSlideTransitionNavbar } from './sora-ui/tilt-slide-transition'
 import CoverInvitation from './CoverInvitation'
+import EventDetails from './EventDetails'
 
 export default function ScrapbookCover({ invite }: { invite: Invite }) {
   const coverRef = useRef<HTMLElement>(null)
-  const [entered, setEntered] = useState(false)
   const [onCover, setOnCover] = useState(true)
   useEffect(() => {
     function checkEntry() {
       const bounds = coverRef.current?.getBoundingClientRect()
-      setEntered(Boolean(bounds && bounds.top <= 2))
       setOnCover(Boolean(bounds && bounds.bottom > innerHeight * 0.6))
     }
     checkEntry()
@@ -25,52 +24,32 @@ export default function ScrapbookCover({ invite }: { invite: Invite }) {
   }, [])
 
   return (
-    <>
-    <section className="cover-intro" aria-label="Cuộn xuống để khám phá lời mời">
-      <div className="cover-intro-hint" aria-hidden="true">
-        <span>Cuộn xuống<br />để khám phá<br />lời mời</span>
-      </div>
-      <div className="cover-intro-midpoint" aria-hidden="true" />
-    </section>
     <section ref={coverRef} className="cover" id="home" aria-labelledby="cover-title">
-      <header className="cover-header" data-entered={entered} data-on-cover={onCover}>
+      <header className="cover-header" data-on-cover={onCover}>
         <TiltSlideTransitionNavbar
           animateSections
           activePage="home"
           brandName=""
           navItems={[
-            { id: 'home', label: 'Home' },
-            { id: 'gallery', label: 'Gallery' },
-            { id: 'info', label: 'Info' },
-            { id: 'message', label: 'Message' },
+            { id: 'home', label: 'Lời mời' },
+            { id: 'gallery', label: 'Kỷ niệm' },
+            { id: 'message', label: 'Hồi âm' },
+            { id: 'closing', label: 'Lời nhắn gửi' },
           ]}
-          pageHrefs={{ home: '#home', gallery: '#gallery', info: '#event-details', message: '#rsvp' }}
+          pageHrefs={{ home: '#home', gallery: '#gallery', message: '#rsvp', closing: '#closing' }}
         />
       </header>
       <div className="cover-image">
         <SamplePhoto photo={photos[0]} number="01" priority />
       </div>
       <div className="cover-copy">
-        {/* <p className="eyebrow">
-          <span className="small-cross" aria-hidden="true">
-            ✳
-          </span>{' '}
-          A day to remember
-        </p> */}
-        <h1 id="cover-title" lang="en">
-          Release
-          <br />
-          hoanglc
-          <br />
-          <em>v1.0.0</em>
-        </h1>
-        <CoverInvitation invite={invite} active={entered} />
+        {/* <p className="eyebrow">Một ngày đáng nhớ · {archive.year}</p> */}
+        <h1 id="cover-title">Hẹn bạn ở<br /><em>lễ tốt nghiệp.</em></h1>
+        {/* <p className="cover-host">{archive.fullName} · {event.organizer}</p> */}
+        <CoverInvitation invite={invite} />
+        <EventDetails />
+        <a className="button button-solid cover-rsvp" href="#rsvp">Xác nhận tham dự <span aria-hidden="true">↓</span></a>
       </div>
-      {/* <div className="cover-bottom meta">
-        <span>Một chương khép lại. Một hành trình mở ra.</span>
-        <span aria-hidden="true">↓</span>
-      </div> */}
     </section>
-    </>
   )
 }

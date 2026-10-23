@@ -3,7 +3,6 @@ import { useParams, useSearchParams } from 'react-router-dom'
 import { getInvite, type Invite } from '../data/invites'
 import ScrapbookCover from '../components/ScrapbookCover'
 import MemoryGallery from '../components/MemoryGallery'
-import EventDetails from '../components/EventDetails'
 import RSVPPreview from '../components/RSVPPreview'
 import NotFoundPage from './NotFoundPage'
 import { invitationCopy } from '../data/copy'
@@ -11,7 +10,6 @@ import useSectionPaging from '../hooks/useSectionPaging'
 import { getInvitation, rsvpConfigured } from '../services/rsvp'
 import LoadingFallback from '../components/LoadingFallback'
 import ClosingNote from '../components/ClosingNote'
-import PersonalNote from '../components/PersonalNote'
 
 export default function InvitePage() {
   const { slug } = useParams()
@@ -54,9 +52,7 @@ function ResolvedInvite({ slug, accessToken }: { slug?: string; accessToken: str
   return (
     <div className="invite-page" ref={pageRef}>
       <ScrapbookCover invite={invite} />
-      <PersonalNote />
       <MemoryGallery />
-      <EventDetails />
       <RSVPPreview invite={invite} />
       <ClosingNote />
     </div>
