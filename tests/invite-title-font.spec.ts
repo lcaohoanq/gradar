@@ -12,7 +12,7 @@ for (const width of [320, 390, 1440]) {
     await session.send('DOM.enable')
     await session.send('CSS.enable')
     const { root } = await session.send('DOM.getDocument')
-    for (const selector of ['#cover-title', '#cover-title em']) {
+    for (const selector of ['#cover-title .cover-title-line > span', '#cover-title em']) {
       const { nodeId } = await session.send('DOM.querySelector', { nodeId: root.nodeId, selector })
       const { fonts } = await session.send('CSS.getPlatformFontsForNode', { nodeId })
       expect(fonts.length).toBeGreaterThan(0)

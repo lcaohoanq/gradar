@@ -1712,6 +1712,15 @@ html.invite-paging {
   font-size: clamp(42px, 4.3vw, 68px);
   line-height: 1.15;
 }
+.cover-title-line {
+  display: block;
+  overflow: clip;
+  /* Keep Vietnamese accents and italic descenders inside each reveal mask. */
+  padding-block: 0.14em;
+  margin-block: -0.14em;
+}
+.cover-title-line > * { display: block; }
+.invite-page .cover-image { overflow: clip; }
 .cover-host {
   margin-top: 16px;
   font-size: 14px;
