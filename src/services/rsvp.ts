@@ -37,6 +37,7 @@ export async function callRsvpRpc<T>(
     | 'submit_guest_rsvp'
     | 'get_rsvp_dashboard'
     | 'create_invitation'
+    | 'update_invitation'
     | 'get_invitation'
     | 'get_invitation_links'
     | 'get_gallery_captions'
@@ -82,10 +83,24 @@ export function createInvitation(accessToken: string, values: {
   })
 }
 
+export type InvitationProfile = {
+  guest_slug: string; display_name: string; greeting: string; invitation_message: string
+}
+
+export function updateInvitation(accessToken: string, values: {
+  slug: string; name: string; greeting: string; message: string
+}) {
+  return callRsvpRpc<InvitationProfile[]>('update_invitation', {
+    p_access_token: accessToken, p_slug: values.slug, p_display_name: values.name,
+    p_greeting: values.greeting, p_message: values.message,
+  }).then((rows) => {
+    if (!rows[0]) throw new Error('INVITATION_EMPTY_RESPONSE')
+    return rows[0]
+  })
+}
+
 export function getInvitation(slug: string, accessToken: string) {
-  return callRsvpRpc<Array<{
-    guest_slug: string; display_name: string; greeting: string; invitation_message: string
-  }>>('get_invitation', { p_slug: slug, p_access_token: accessToken })
+  return callRsvpRpc<InvitationProfile[]>('get_invitation', { p_slug: slug, p_access_token: accessToken })
     .then((rows) => rows[0] ?? null)
 }
 

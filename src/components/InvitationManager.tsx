@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { createInvitation, getInvitationLinks, type InvitationLink } from '../services/rsvp'
+import { createInvitation, getInvitationLinks, type InvitationLink, type InvitationProfile } from '../services/rsvp'
 import { invitationCopy } from '../data/copy'
+import InvitationEditor from './InvitationEditor'
 
 function slugify(name: string) {
   return name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd')
@@ -12,8 +13,8 @@ function randomToken() {
     .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
 
-export default function InvitationManager({ accessToken, onCreated }: {
-  accessToken: string; onCreated: () => Promise<void>
+export default function InvitationManager({ accessToken, onCreated, onUpdated }: {
+  accessToken: string; onCreated: () => Promise<void>; onUpdated: (profile: InvitationProfile) => void
 }) {
   const [name, setName] = useState('')
   const [slug, setSlug] = useState('')
@@ -110,6 +111,7 @@ export default function InvitationManager({ accessToken, onCreated }: {
           } catch { setNotice('Không thể sao chép tự động. Bạn hãy chọn và sao chép đường dẫn trong ô link.') }
         }}>Sao chép</button>
         <a className="text-link" href={inviteUrl(link)} target="_blank" rel="noreferrer">Xem lời mời ↗</a>
+        <InvitationEditor link={link} accessToken={accessToken} onUpdated={onUpdated} />
       </li>)}
     </ul>
   </section>

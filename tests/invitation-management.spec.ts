@@ -44,7 +44,7 @@ test('create a guest, recover and copy their link, open and submit RSVP', async 
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(url)
   await page.goto(url)
   await expect(page.getByRole('heading', { name: guest.greeting })).toBeVisible()
-  await expect(page.locator('.cover-revealing-text').filter({ hasText: guest.invitation_message })).toBeVisible()
+  await expect(page.getByText(guest.invitation_message, { exact: true })).toBeVisible()
   await page.getByRole('radio', { name: 'Mình sẽ đến' }).check()
   const message = 'Chúc mừng Hoàng!\n<script> & một lời hẹn ❤️'
   await page.getByRole('button', { name: 'Đèn bàn', exact: true }).click()

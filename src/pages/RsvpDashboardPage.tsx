@@ -118,7 +118,9 @@ export default function RsvpDashboardPage() {
       {canConnect && !error && (
         <>
           <p><Link className="button button-outline" to={`/admin/photos?${new URLSearchParams({ key: accessToken })}`}>Quản trị ảnh</Link></p>
-          <InvitationManager key={accessToken} accessToken={accessToken} onCreated={refreshDashboard} />
+          <InvitationManager key={accessToken} accessToken={accessToken} onCreated={refreshDashboard}
+            onUpdated={(profile) => setRows((current) => current.map((row) => row.guestSlug === profile.guest_slug
+              ? { ...row, displayName: profile.display_name } : row))} />
           <div className="dashboard-summary" aria-label="Tóm tắt RSVP">
             <article>
               <span>Đã mời</span>

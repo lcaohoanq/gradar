@@ -1,0 +1,9 @@
+.invitation-editor {
+  flex: 1 1 100%;
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--color-border);
+}
+
+.invitation-editor > p { margin-block: .75rem; }
+.invitation-editor > .button { margin-top: 1rem; margin-right: .75rem; }
