@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import InvitationManager from '../components/InvitationManager'
 import {
+  clearManualRsvp,
   getRsvpDashboard,
   rsvpConfigured,
+  setManualRsvp,
   type DashboardRsvp,
   type RsvpStatus,
 } from '../services/rsvp'
@@ -23,6 +25,79 @@ function formatTimestamp(value: string | null) {
   }).format(new Date(value))
 }
 
+function ManualRsvpEditor({ row, accessToken, onSaved, onCancel }: {
+  row: DashboardRsvp
+  accessToken: string
+  onSaved: () => Promise<void>
+  onCancel: () => void
+}) {
+  const [status, setStatus] = useState<RsvpStatus>(row.status ?? 'attending')
+  const [partySize, setPartySize] = useState(row.status === 'attending' ? row.partySize : 1)
+  const [message, setMessage] = useState(row.source === 'manual' ? row.message : '')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState(false)
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setSaving(true)
+    setError(false)
+    try {
+      await setManualRsvp(accessToken, row.guestSlug, {
+        status, partySize: status === 'attending' ? partySize : 1, message: message.trim(),
+      })
+      await onSaved()
+      onCancel()
+    } catch {
+      setError(true)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function clear() {
+    setSaving(true)
+    setError(false)
+    try {
+      await clearManualRsvp(accessToken, row.guestSlug)
+      await onSaved()
+      onCancel()
+    } catch {
+      setError(true)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <form className="dashboard-manual-form" onSubmit={save}>
+      <p>Ghi nhận phản hồi qua tin nhắn của {row.displayName}</p>
+      <div className="dashboard-manual-fields">
+        <label>Phản hồi
+          <select value={status} onChange={(event) => setStatus(event.target.value as RsvpStatus)} disabled={saving}>
+            <option value="attending">Sẽ tham dự</option>
+            <option value="declined">Không tham dự</option>
+            <option value="maybe">Chưa chắc</option>
+          </select>
+        </label>
+        {status === 'attending' && <label>Số người
+          <input type="number" min="1" max="100" required value={partySize}
+            onChange={(event) => setPartySize(Number(event.target.value))} disabled={saving} />
+        </label>}
+      </div>
+      <label>Ghi chú (nếu có)
+        <textarea maxLength={500} value={message} onChange={(event) => setMessage(event.target.value)} disabled={saving}
+          placeholder="Ví dụ: xác nhận qua Messenger" />
+      </label>
+      {error && <p className="dashboard-manual-error" role="alert">Chưa lưu được phản hồi. Vui lòng thử lại.</p>}
+      <div className="dashboard-manual-actions">
+        <button className="button button-solid" type="submit" disabled={saving || partySize < 1}>Lưu phản hồi</button>
+        <button className="button button-outline" type="button" onClick={onCancel} disabled={saving}>Hủy</button>
+        {row.source === 'manual' && <button className="button button-outline" type="button" onClick={clear} disabled={saving}>Xóa ghi nhận thủ công</button>}
+      </div>
+    </form>
+  )
+}
+
 export default function RsvpDashboardPage() {
   const [searchParams] = useSearchParams()
   const accessToken = searchParams.get('key') ?? ''
@@ -30,6 +105,7 @@ export default function RsvpDashboardPage() {
   const [rows, setRows] = useState<DashboardRsvp[]>([])
   const [loading, setLoading] = useState(canConnect)
   const [error, setError] = useState(false)
+  const [editingSlug, setEditingSlug] = useState<string | null>(null)
 
   useEffect(() => {
     if (!canConnect) return
@@ -161,11 +237,12 @@ export default function RsvpDashboardPage() {
                   <th scope="col">Số người</th>
                   <th scope="col">Lời nhắn</th>
                   <th scope="col">Cập nhật</th>
+                  <th scope="col">Thao tác</th>
                 </tr>
               </thead>
               <tbody>
-                {rows.map((row) => (
-                  <tr key={row.guestSlug}>
+                {rows.map((row) => (<Fragment key={row.guestSlug}>
+                  <tr>
                     <th scope="row">
                       {row.displayName}
                       <small>/{row.guestSlug}</small>
@@ -174,12 +251,22 @@ export default function RsvpDashboardPage() {
                       <span className={`dashboard-status ${row.status ?? 'pending'}`}>
                         {row.status ? statusLabels[row.status] : 'Chưa phản hồi'}
                       </span>
+                      {row.source && <small className="dashboard-source">{row.source === 'manual' ? 'Qua tin nhắn' : 'Qua website'}</small>}
                     </td>
                     <td>{row.status === 'attending' ? row.partySize : '—'}</td>
                     <td className="dashboard-message">{row.message || '—'}</td>
                     <td>{formatTimestamp(row.updatedAt)}</td>
+                    <td><button className="dashboard-edit-button" type="button"
+                      onClick={() => setEditingSlug(editingSlug === row.guestSlug ? null : row.guestSlug)}>
+                      {editingSlug === row.guestSlug ? 'Đóng' : 'Ghi nhận / sửa'}
+                    </button></td>
                   </tr>
-                ))}
+                  {editingSlug === row.guestSlug && <tr key={`${row.guestSlug}-editor`}><td colSpan={6}>
+                    <ManualRsvpEditor key={row.guestSlug + row.updatedAt} row={row} accessToken={accessToken}
+                      onSaved={async () => setRows(await getRsvpDashboard(accessToken))}
+                      onCancel={() => setEditingSlug(null)} />
+                  </td></tr>}
+                </Fragment>))}
               </tbody>
             </table>
           </div>
