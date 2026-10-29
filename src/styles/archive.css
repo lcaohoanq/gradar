@@ -1076,6 +1076,81 @@ html.invite-paging {
   background: #f6f0df;
 }
 
+.dashboard-source {
+  display: block;
+  margin-top: 7px;
+  color: #6c655b;
+  font-family: var(--font-meta);
+  font-size: 9px;
+}
+
+.dashboard-edit-button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-accent);
+  cursor: pointer;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.dashboard-manual-form {
+  max-width: 620px;
+  padding: 8px 0;
+}
+
+.dashboard-manual-form > p:first-child {
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+
+.dashboard-manual-form label {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 14px;
+  font-family: var(--font-meta);
+  font-size: 11px;
+}
+
+.dashboard-manual-fields {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.dashboard-manual-form input,
+.dashboard-manual-form select,
+.dashboard-manual-form textarea {
+  min-width: 180px;
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.dashboard-manual-form textarea {
+  width: 100%;
+  min-height: 75px;
+  resize: vertical;
+}
+
+.dashboard-manual-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dashboard-manual-actions .button {
+  min-height: 40px;
+  padding: 10px 14px;
+}
+
+.dashboard-manual-error {
+  margin-bottom: 12px;
+  color: #9d3f32;
+}
+
 .home-edition {
   display: block;
   margin-top: 18px;

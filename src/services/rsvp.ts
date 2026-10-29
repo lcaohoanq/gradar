@@ -18,12 +18,14 @@ type DashboardRow = RsvpRow & {
   guest_slug: string
   display_name: string
   responded_at: string | null
+  source?: 'website' | 'manual' | null
 }
 
 export type DashboardRsvp = RsvpResponse & {
   guestSlug: string
   displayName: string
   respondedAt: string | null
+  source: 'website' | 'manual' | null
 }
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.replace(/\/$/, '')
@@ -36,6 +38,8 @@ export async function callRsvpRpc<T>(
     | 'get_guest_rsvp'
     | 'submit_guest_rsvp'
     | 'get_rsvp_dashboard'
+    | 'set_manual_rsvp'
+    | 'clear_manual_rsvp'
     | 'create_invitation'
     | 'update_invitation'
     | 'get_invitation'
@@ -62,7 +66,8 @@ export async function callRsvpRpc<T>(
     const error = await response.json().catch(() => ({}))
     throw new Error(error.code === '23505' ? 'INVITATION_SLUG_EXISTS' : 'RSVP_REQUEST_FAILED')
   }
-  return (await response.json()) as T
+  const bodyText = await response.text()
+  return (bodyText ? JSON.parse(bodyText) : null) as T
 }
 
 export type InvitationLink = { guest_slug: string; access_token: string }
@@ -149,6 +154,26 @@ export function getRsvpDashboard(accessToken: string) {
       message: row.message ?? '',
       respondedAt: row.responded_at,
       updatedAt: row.updated_at,
+      source: row.source ?? (row.status ? 'website' : null),
     })),
   )
+}
+
+export function setManualRsvp(accessToken: string, slug: string, values: {
+  status: RsvpStatus; partySize: number; message: string
+}) {
+  return callRsvpRpc<null>('set_manual_rsvp', {
+    p_access_token: accessToken,
+    p_slug: slug,
+    p_status: values.status,
+    p_party_size: values.partySize,
+    p_message: values.message,
+  })
+}
+
+export function clearManualRsvp(accessToken: string, slug: string) {
+  return callRsvpRpc<null>('clear_manual_rsvp', {
+    p_access_token: accessToken,
+    p_slug: slug,
+  })
 }
