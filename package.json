@@ -10,7 +10,7 @@
     "preview": "vite preview --host 127.0.0.1",
     "lint": "eslint .",
     "typecheck": "tsc -b --pretty false",
-    "test": "VITE_SUPABASE_URL=https://tnzqawyybncszatyxfqc.supabase.co VITE_SUPABASE_ANON_KEY=test-publishable-key vite build --mode test && playwright test",
+    "test": "VITE_SUPABASE_URL=https://tnzqawyybncszatyxfqc.supabase.co VITE_SUPABASE_ANON_KEY=test-publishable-key VITE_INVITATION_BASE_URL=https://lch-graduation.vercel.app vite build --mode test && playwright test",
     "test:browser": "npm test"
   },
   "dependencies": {
