@@ -3,6 +3,8 @@ import { createInvitation, getInvitationLinks, type InvitationLink, type Invitat
 import { invitationCopy } from '../data/copy'
 import InvitationEditor from './InvitationEditor'
 
+const invitationBaseUrl = import.meta.env.VITE_INVITATION_BASE_URL || window.location.origin
+
 function slugify(name: string) {
   return name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd')
     .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80).replace(/-$/, '')
@@ -37,7 +39,7 @@ export default function InvitationManager({ accessToken, onCreated, onUpdated }:
   }, [accessToken, linkAttempt])
 
   function inviteUrl(link: InvitationLink) {
-    const url = new URL(`/invite/${link.guest_slug}`, window.location.origin)
+    const url = new URL(`/invite/${link.guest_slug}`, invitationBaseUrl)
     url.searchParams.set('key', link.access_token)
     return url.href
   }
@@ -94,8 +96,6 @@ export default function InvitationManager({ accessToken, onCreated, onUpdated }:
     <p role="status">{notice}</p>
     {error && <p role="alert">{error}</p>}
     <h3>Link khách mời đã tạo</h3>
-    {['127.0.0.1', 'localhost', '[::1]'].includes(window.location.hostname) &&
-      <p className="control-help">Bạn đang mở bản trên máy này. Để gửi khách qua Internet, hãy mở trang quản trị trên địa chỉ website đã xuất bản rồi sao chép link.</p>}
     {linksError && <p role="alert">Chưa tải được danh sách link. <button type="button"
       onClick={() => setLinkAttempt(linkAttempt + 1)}>Tải lại danh sách link</button></p>}
     {!linksError && !links.length && <p>Chưa có link được tạo từ trang quản trị.</p>}
