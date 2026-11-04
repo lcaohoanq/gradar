@@ -134,3 +134,26 @@ SPA navigation and refresh have only been verified on Vite’s local preview ser
 **Phase 2 test personalization and the Phase 3 RSVP foundation are present:** Việt and Khiêm have distinct names, slugs, greetings, notes, and private test-link token hashes. Browser checks cover isolation plus mocked persistence, while remote checks validate the real PostgreSQL functions and permissions. Their photos remain the shared sample set as requested. Remove preview labels only after placeholders are replaced and a deployed browser-to-Supabase check passes.
 
 Setup follows the [Vite guide](https://vite.dev/guide/). Existing `plans.md` and protected directories were preserved.
+
+## Personalized Story exports
+
+In the private RSVP dashboard, open **Xuất Story theo tên khách**, search/select
+guests, then choose **Tải danh sách xuất Story**. Searching ignores Vietnamese
+accents; selections remain when changing the search. The downloaded
+`story-guests.json` contains only guest slugs and current display names.
+
+Render the PNG/MP4 files using the companion 3D room project on your computer:
+
+```bash
+cd ../portfolio-website
+npm run export:story -- --guests ~/Downloads/story-guests.json
+```
+
+Each guest gets `exports/story/<slug>.png` and `<slug>.mp4`, with their name
+in the invitation. Video: 1080 × 1920, 30 fps, 10 seconds; the white title
+fades during the camera zoom and the video ends at the monitor. To export
+one name directly, use `npm run export:story -- --name "Nguyễn An"`.
+
+The dashboard downloads the list; rendering runs locally. This feature needs
+no database changes. Deploy this dashboard build to make the controls
+available on the hosted admin page.

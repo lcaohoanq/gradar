@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import InvitationManager from '../components/InvitationManager'
+import StoryExportPanel from '../components/StoryExportPanel'
 import {
   clearManualRsvp,
   getRsvpDashboard,
@@ -225,6 +226,7 @@ export default function RsvpDashboardPage() {
             </article>
           </div>
 
+          <StoryExportPanel key={accessToken} guests={rows} disabled={loading} />
           <div className="dashboard-table-wrap" aria-busy={loading}>
             <table className="dashboard-table">
               <caption className="visually-hidden">
