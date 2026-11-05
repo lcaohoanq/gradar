@@ -14,7 +14,7 @@ test('admin records a message reply and can remove it from the totals', async ({
         updated_at: manual ? '2026-10-29T08:00:00Z' : null }] })
     }
     if (functionName === 'set_manual_rsvp') {
-      expect(body).toMatchObject({ p_access_token: 'admin-test', p_slug: 'an' })
+      expect(body).toMatchObject({ p_access_token: 'admin-test', p_slug: 'an', p_party_size: 1 })
       manual = { status: body.p_status, party_size: body.p_party_size, message: body.p_message }
       return route.fulfill({ status: 204, body: '' })
     }
@@ -27,13 +27,14 @@ test('admin records a message reply and can remove it from the totals', async ({
   })
 
   await page.goto('/admin/rsvp?key=admin-test')
+  await page.getByLabel('Lọc lời nhắn').selectOption('all')
   const summary = page.locator('.dashboard-summary')
   await expect(summary.getByText('Chưa trả lời').locator('..')).toContainText('1')
   await page.getByRole('button', { name: 'Ghi nhận / sửa' }).click()
-  await page.getByLabel('Số người').fill('2')
+  await expect(page.getByLabel('Số người')).toHaveCount(0)
   await page.getByLabel('Ghi chú (nếu có)').fill('An nhắn qua Messenger')
   await page.getByRole('button', { name: 'Lưu phản hồi' }).click()
-  await expect(summary.getByText('Sẽ tham dự').locator('..')).toContainText('2 người')
+  await expect(summary.getByText('Sẽ tham dự').locator('..')).toContainText('1 người')
   await expect(page.getByText('Qua tin nhắn')).toBeVisible()
   await page.getByRole('button', { name: 'Ghi nhận / sửa' }).click()
   await page.getByRole('button', { name: 'Xóa ghi nhận thủ công' }).click()
