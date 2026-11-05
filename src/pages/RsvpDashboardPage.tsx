@@ -33,7 +33,6 @@ function ManualRsvpEditor({ row, accessToken, onSaved, onCancel }: {
   onCancel: () => void
 }) {
   const [status, setStatus] = useState<RsvpStatus>(row.status ?? 'attending')
-  const [partySize, setPartySize] = useState(row.status === 'attending' ? row.partySize : 1)
   const [message, setMessage] = useState(row.source === 'manual' ? row.message : '')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(false)
@@ -44,7 +43,7 @@ function ManualRsvpEditor({ row, accessToken, onSaved, onCancel }: {
     setError(false)
     try {
       await setManualRsvp(accessToken, row.guestSlug, {
-        status, partySize: status === 'attending' ? partySize : 1, message: message.trim(),
+        status, partySize: 1, message: message.trim(),
       })
       await onSaved()
       onCancel()
@@ -80,10 +79,6 @@ function ManualRsvpEditor({ row, accessToken, onSaved, onCancel }: {
             <option value="maybe">Chưa chắc</option>
           </select>
         </label>
-        {status === 'attending' && <label>Số người
-          <input type="number" min="1" max="100" required value={partySize}
-            onChange={(event) => setPartySize(Number(event.target.value))} disabled={saving} />
-        </label>}
       </div>
       <label>Ghi chú (nếu có)
         <textarea maxLength={500} value={message} onChange={(event) => setMessage(event.target.value)} disabled={saving}
@@ -91,7 +86,7 @@ function ManualRsvpEditor({ row, accessToken, onSaved, onCancel }: {
       </label>
       {error && <p className="dashboard-manual-error" role="alert">Chưa lưu được phản hồi. Vui lòng thử lại.</p>}
       <div className="dashboard-manual-actions">
-        <button className="button button-solid" type="submit" disabled={saving || partySize < 1}>Lưu phản hồi</button>
+        <button className="button button-solid" type="submit" disabled={saving}>Lưu phản hồi</button>
         <button className="button button-outline" type="button" onClick={onCancel} disabled={saving}>Hủy</button>
         {row.source === 'manual' && <button className="button button-outline" type="button" onClick={clear} disabled={saving}>Xóa ghi nhận thủ công</button>}
       </div>
@@ -107,6 +102,9 @@ export default function RsvpDashboardPage() {
   const [loading, setLoading] = useState(canConnect)
   const [error, setError] = useState(false)
   const [editingSlug, setEditingSlug] = useState<string | null>(null)
+  const [messageFilter, setMessageFilter] = useState<'with-message' | 'without-message' | 'all'>('with-message')
+  const filteredRows = rows.filter((row) => messageFilter === 'all'
+    || (messageFilter === 'with-message' ? Boolean(row.message.trim()) : !row.message.trim()))
 
   useEffect(() => {
     if (!canConnect) return
@@ -132,7 +130,7 @@ export default function RsvpDashboardPage() {
       invited: rows.length,
       responded: rows.filter((row) => row.status).length,
       attending: attending.length,
-      people: attending.reduce((total, row) => total + row.partySize, 0),
+      people: attending.length,
       declined: rows.filter((row) => row.status === 'declined').length,
       maybe: rows.filter((row) => row.status === 'maybe').length,
       pending: rows.filter((row) => !row.status).length,
@@ -227,8 +225,21 @@ export default function RsvpDashboardPage() {
           </div>
 
           <StoryExportPanel key={accessToken} guests={rows} disabled={loading} />
+          <div className="dashboard-message-filter">
+            <label htmlFor="dashboard-message-filter">Lọc lời nhắn</label>
+            <select id="dashboard-message-filter" value={messageFilter}
+              onChange={(event) => {
+                setMessageFilter(event.target.value as typeof messageFilter)
+                setEditingSlug(null)
+              }}>
+              <option value="with-message">Có lời nhắn</option>
+              <option value="without-message">Chưa có lời nhắn</option>
+              <option value="all">Tất cả</option>
+            </select>
+            <p role="status">{loading ? 'Đang tải…' : `Hiển thị ${filteredRows.length} / ${rows.length} khách`}</p>
+          </div>
           <div className="dashboard-table-wrap" aria-busy={loading}>
-            <table className="dashboard-table">
+            <table className="dashboard-table" role="table">
               <caption className="visually-hidden">
                 Danh sách phản hồi theo từng khách
               </caption>
@@ -236,34 +247,44 @@ export default function RsvpDashboardPage() {
                 <tr>
                   <th scope="col">Khách</th>
                   <th scope="col">Trạng thái</th>
-                  <th scope="col">Số người</th>
                   <th scope="col">Lời nhắn</th>
-                  <th scope="col">Cập nhật</th>
                   <th scope="col">Thao tác</th>
                 </tr>
               </thead>
               <tbody>
-                {rows.map((row) => (<Fragment key={row.guestSlug}>
+                {filteredRows.map((row) => (<Fragment key={row.guestSlug}>
                   <tr>
                     <th scope="row">
-                      {row.displayName}
-                      <small>/{row.guestSlug}</small>
+                      <div className="dashboard-guest-heading">
+                        <span>{row.displayName}</span>
+                        {row.updatedAt && <time dateTime={row.updatedAt}
+                          title={`Cập nhật: ${formatTimestamp(row.updatedAt)}`}
+                          aria-label={`Cập nhật: ${formatTimestamp(row.updatedAt)}`}>
+                          {formatTimestamp(row.updatedAt)}
+                        </time>}
+                      </div>
                     </th>
-                    <td>
+                    <td data-label="Trạng thái">
                       <span className={`dashboard-status ${row.status ?? 'pending'}`}>
                         {row.status ? statusLabels[row.status] : 'Chưa phản hồi'}
                       </span>
                       {row.source && <small className="dashboard-source">{row.source === 'manual' ? 'Qua tin nhắn' : 'Qua website'}</small>}
                     </td>
-                    <td>{row.status === 'attending' ? row.partySize : '—'}</td>
-                    <td className="dashboard-message">{row.message || '—'}</td>
-                    <td>{formatTimestamp(row.updatedAt)}</td>
-                    <td><button className="dashboard-edit-button" type="button"
+                    <td data-label="Lời nhắn" className="dashboard-message">{row.message || '—'}</td>
+                    <td className="dashboard-row-actions"><button className="dashboard-edit-button" type="button"
+                      aria-label={editingSlug === row.guestSlug ? 'Đóng' : 'Ghi nhận / sửa'}
+                      title={editingSlug === row.guestSlug ? 'Đóng' : 'Ghi nhận / sửa'}
+                      aria-expanded={editingSlug === row.guestSlug}
                       onClick={() => setEditingSlug(editingSlug === row.guestSlug ? null : row.guestSlug)}>
-                      {editingSlug === row.guestSlug ? 'Đóng' : 'Ghi nhận / sửa'}
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        {editingSlug === row.guestSlug
+                          ? <path d="m6 6 12 12M6 18 18 6" />
+                          : <><path d="m16 3 5 5-12 12-6 1 1-6Z" /><path d="m14 5 5 5" /></>}
+                      </svg>
                     </button></td>
                   </tr>
-                  {editingSlug === row.guestSlug && <tr key={`${row.guestSlug}-editor`}><td colSpan={6}>
+                  {editingSlug === row.guestSlug && <tr className="dashboard-editor-row" key={`${row.guestSlug}-editor`}><td colSpan={4}>
                     <ManualRsvpEditor key={row.guestSlug + row.updatedAt} row={row} accessToken={accessToken}
                       onSaved={async () => setRows(await getRsvpDashboard(accessToken))}
                       onCancel={() => setEditingSlug(null)} />
@@ -271,6 +292,9 @@ export default function RsvpDashboardPage() {
                 </Fragment>))}
               </tbody>
             </table>
+            {!loading && filteredRows.length === 0 && (
+              <p className="dashboard-filter-empty">Không có khách phù hợp với bộ lọc này.</p>
+            )}
           </div>
         </>
       )}

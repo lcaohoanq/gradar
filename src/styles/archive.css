@@ -998,6 +998,35 @@ html.invite-paging {
   line-height: 1;
 }
 
+.dashboard-message-filter {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+  font-size: 14px;
+}
+
+.dashboard-message-filter select {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  background: var(--color-paper);
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+}
+
+.dashboard-message-filter p {
+  color: #6c655b;
+}
+
+.dashboard-filter-empty {
+  padding: 24px;
+  text-align: center;
+}
+
 .dashboard-table-wrap {
   margin-top: 35px;
   overflow-x: auto;
@@ -1031,12 +1060,26 @@ html.invite-paging {
   font-weight: 500;
 }
 
-.dashboard-table tbody th small {
-  display: block;
+.dashboard-guest-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dashboard-guest-heading > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-guest-heading time {
+  flex: 0 0 68px;
   color: #6c655b;
   font-family: var(--font-meta);
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 400;
+  line-height: 1.6;
+  text-align: right;
 }
 
 .dashboard-table tbody td {
@@ -1050,6 +1093,7 @@ html.invite-paging {
 .dashboard-message {
   max-width: 300px;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .dashboard-status {
@@ -1085,13 +1129,22 @@ html.invite-paging {
 }
 
 .dashboard-edit-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
   border: 0;
   padding: 0;
+  border-radius: 50%;
   background: transparent;
   color: var(--color-accent);
   cursor: pointer;
-  text-decoration: underline;
-  white-space: nowrap;
+}
+
+.dashboard-edit-button:hover,
+.dashboard-edit-button[aria-expanded="true"] {
+  background: var(--color-note);
 }
 
 .dashboard-manual-form {
@@ -1149,6 +1202,107 @@ html.invite-paging {
 .dashboard-manual-error {
   margin-bottom: 12px;
   color: #9d3f32;
+}
+
+@media (max-width: 760px) {
+  .dashboard-table-wrap {
+    overflow: visible;
+    border: 0;
+  }
+
+  .dashboard-table,
+  .dashboard-table tbody {
+    display: block;
+    min-width: 0;
+  }
+
+  .dashboard-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .dashboard-table tbody tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+    padding: 20px;
+    border: 1px solid var(--color-border);
+    background: var(--color-paper);
+  }
+
+  .dashboard-table tbody th,
+  .dashboard-table tbody td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+
+  .dashboard-table tbody th,
+  .dashboard-table .dashboard-message,
+  .dashboard-editor-row > td {
+    grid-column: 1 / -1;
+  }
+
+  .dashboard-table tbody th {
+    padding-right: 40px;
+    font-size: 20px;
+  }
+
+  .dashboard-source {
+    margin-top: 6px;
+    font-size: 11px;
+  }
+
+  .dashboard-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 6px;
+    color: #6c655b;
+    font-family: var(--font-meta);
+    font-size: 11px;
+    white-space: normal;
+  }
+
+  .dashboard-table .dashboard-message {
+    max-width: none;
+    padding: 16px 0;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  .dashboard-table .dashboard-row-actions {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+  }
+
+  .dashboard-manual-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .dashboard-manual-form input,
+  .dashboard-manual-form select,
+  .dashboard-manual-form textarea {
+    width: 100%;
+    min-width: 0;
+    font-size: 16px;
+  }
+
+  .dashboard-manual-actions .button {
+    width: 100%;
+    min-height: 44px;
+  }
 }
 
 .home-edition {
