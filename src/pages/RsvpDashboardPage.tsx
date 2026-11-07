@@ -103,8 +103,11 @@ export default function RsvpDashboardPage() {
   const [error, setError] = useState(false)
   const [editingSlug, setEditingSlug] = useState<string | null>(null)
   const [messageFilter, setMessageFilter] = useState<'with-message' | 'without-message' | 'all'>('with-message')
-  const filteredRows = rows.filter((row) => messageFilter === 'all'
-    || (messageFilter === 'with-message' ? Boolean(row.message.trim()) : !row.message.trim()))
+  const [statusFilter, setStatusFilter] = useState<RsvpStatus | 'pending' | 'all'>('all')
+  const filteredRows = rows.filter((row) => (
+    messageFilter === 'all'
+    || (messageFilter === 'with-message' ? Boolean(row.message.trim()) : !row.message.trim())
+  ) && (statusFilter === 'all' || (row.status ?? 'pending') === statusFilter))
 
   useEffect(() => {
     if (!canConnect) return
@@ -235,6 +238,18 @@ export default function RsvpDashboardPage() {
               <option value="with-message">Có lời nhắn</option>
               <option value="without-message">Chưa có lời nhắn</option>
               <option value="all">Tất cả</option>
+            </select>
+            <label htmlFor="dashboard-status-filter">Lọc trạng thái</label>
+            <select id="dashboard-status-filter" value={statusFilter}
+              onChange={(event) => {
+                setStatusFilter(event.target.value as typeof statusFilter)
+                setEditingSlug(null)
+              }}>
+              <option value="all">Tất cả</option>
+              <option value="attending">Sẽ tham dự</option>
+              <option value="declined">Không tham dự</option>
+              <option value="maybe">Chưa chắc</option>
+              <option value="pending">Chưa phản hồi</option>
             </select>
             <p role="status">{loading ? 'Đang tải…' : `Hiển thị ${filteredRows.length} / ${rows.length} khách`}</p>
           </div>
